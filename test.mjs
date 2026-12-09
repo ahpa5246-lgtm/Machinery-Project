@@ -45,8 +45,8 @@ const paperCup = calculateMechanicalDesign({
   positions: 6
 });
 const ceramicCup = calculateMechanicalDesign({
-  mode: 'rotary', containerHeightMm: 85, topDiameterMm: 70,
-  bottomDiameterMm: 48, tareMassG: 150, fillVolumeMl: 150,
+  mode: 'rotary', containerHeightMm: 90, topDiameterMm: 80,
+  bottomDiameterMm: 55, tareMassG: 150, fillVolumeMl: 150,
   positions: 6
 });
 assert.ok(paperCup.tableDiameterMm > 0);
