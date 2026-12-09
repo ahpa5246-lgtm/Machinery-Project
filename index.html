@@ -10,16 +10,188 @@
  #quickRun{font-weight:700;background:#087b61;border-color:#087b61;color:#fff;padding:9px 13px;box-shadow:0 2px 5px #0b6f5126}#quickRun:disabled{opacity:.55}.toolbar #quickRun{order:-2}.run-strip{position:absolute;top:10px;right:10px;background:#fff;border:1px solid #c8d8e2;border-radius:7px;padding:7px 10px;font:11px system-ui;z-index:3;max-width:48%;pointer-events:none;color:#245163} .run-strip b{color:#13754d}  
 .wiring-workbench{display:none;position:absolute;inset:0;z-index:6;background:#f2f6fa;direction:ltr;flex-direction:column;min-width:0;min-height:0}.wiring-workbench.open{display:flex}.wiring-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;background:white;border-bottom:1px solid #cdd8e3;direction:rtl}.wiring-bar button{font-size:11px;padding:6px 8px}.wiring-bar select{padding:5px;font-size:11px;max-width:170px}.wiring-hint{padding:7px 10px;border-bottom:1px solid #cdd8e3;background:#eaf4fa;color:#233f55;font-size:12px;direction:rtl;min-height:34px}.wiring-scroll{flex:1;overflow:auto;min-height:0;position:relative;overscroll-behavior:contain;background-color:#f2f6fa;background-image:radial-gradient(#b9cad9 1px,transparent 1px);background-size:16px 16px}.wiring-scroll svg{display:block;overflow:visible;touch-action:pan-x pan-y;user-select:none}.wiring-scroll svg text{font-family:system-ui,Arial,sans-serif}.wire-hit{cursor:pointer;stroke:transparent;stroke-width:15;fill:none}.wire-hit:hover+.wire-visible{stroke-width:5}.wire-visible{pointer-events:none;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.wire-pin{cursor:crosshair;outline:0}.wire-pin .pin-core{stroke:#fff;stroke-width:2;transition:r .08s}.wire-pin:hover .pin-core,.wire-pin:focus .pin-core{r:9;stroke:#164c68;stroke-width:2.5}.wire-pin.chosen .pin-core{r:9;stroke:#087d91;stroke-width:3}.wire-pin.suggested .pin-core{stroke:#239c62;stroke-width:3}.wire-pin text{pointer-events:none;font-size:12px;fill:#253b50;font-weight:600}.wire-pin:hover text{fill:#00778b}.wiring-card-title{font-size:13px;font-weight:700;fill:#243e53}.wiring-card-sub{font-size:10px;fill:#60788c}.wire-route-selected{stroke-width:5.5!important;filter:drop-shadow(0 0 2px #ffffff)}.wire-preview3d{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}.wire-edit-alert{color:#a23b2f!important;background:#fff2e8!important}.wire-help{font-size:11px;color:#526b7d}.wire-actions{display:flex;gap:5px;flex-wrap:wrap}#wire2dToggle.active{background:#087c90;color:white}
 @media(max-width:850px){.wiring-bar button{font-size:10px}.wiring-hint{font-size:11px}}
- .main.wire-expanded{position:fixed;inset:0;width:100%;height:100dvh;z-index:100;min-height:0;background:#e8eff4}.main.wire-expanded .view{flex:1;min-height:0}.wire-pin .pin-target{fill:transparent;pointer-events:all}.wire-pin:hover .pin-target,.wire-pin:focus .pin-target{fill:#dbeef6;fill-opacity:.8}.wire-pin.chosen .pin-target{fill:#ccedf0;fill-opacity:.9}.wire-pin.suggested .pin-target{fill:#e2f6e9;fill-opacity:.65}.wire-pin text{font-size:13px}.wiring-bar #wexpand{font-weight:700}.wiring-bar #wedit{background:#eaf4fa}.wire-filter-active{background:#087c90!important;color:white!important}</style></head><body>
+ .main.wire-expanded{position:fixed;inset:0;width:100%;height:100dvh;z-index:100;min-height:0;background:#e8eff4}.main.wire-expanded .view{flex:1;min-height:0}.wire-pin .pin-target{fill:transparent;pointer-events:all}.wire-pin:hover .pin-target,.wire-pin:focus .pin-target{fill:#dbeef6;fill-opacity:.8}.wire-pin.chosen .pin-target{fill:#ccedf0;fill-opacity:.9}.wire-pin.suggested .pin-target{fill:#e2f6e9;fill-opacity:.65}.wire-pin text{font-size:13px}.wiring-bar #wexpand{font-weight:700}.wiring-bar #wedit{background:#eaf4fa}.wire-filter-active{background:#087c90!important;color:white!important}
+/* Engineering calculator tab */
+.app-tabs{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#f8fafc;border-bottom:1px solid var(--line)}
+.app-tabs button{border-radius:20px;padding:8px 15px;font-weight:650;font-size:12px}
+.app-tabs .active{background:#087c90;color:#fff;border-color:#087c90}
+.app-tabs-note{margin-inline-start:auto;color:#65768a;font-size:11px}
+#machineLayout.app-hidden{display:none!important}
+.calc-page{display:none;min-height:calc(100dvh - 112px);padding:18px;background:#edf2f6;overflow:auto}
+.calc-page.open{display:block}
+.calc-shell{max-width:1320px;margin:0 auto}
+.calc-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 16px}
+.calc-heading h2{font-size:22px;margin:0 0 5px;color:#1e3448}
+.calc-heading p{margin:0;color:#617487;line-height:1.7;font-size:12px;max-width:850px}
+.calc-chip{white-space:nowrap;background:#e2f3f4;color:#087c90;border:1px solid #b9dfe2;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:700}
+.calc-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px;align-items:start}
+.calc-card{background:#fff;border:1px solid #d8e2ea;border-radius:12px;padding:15px;box-shadow:0 2px 8px #263b4d08;min-width:0}
+.calc-card h3{margin:0 0 12px;font-size:14px;color:#243c50}
+.calc-card .subhead{font-size:11px;color:#708195;margin:-5px 0 12px;line-height:1.6}
+.calc-input-card{grid-column:span 7}
+.calc-drive-card{grid-column:span 5}
+.calc-result-card{grid-column:span 12}
+.calc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.calc-field{display:grid;gap:5px;min-width:0;color:#51667a;font-size:11px}
+.calc-field input,.calc-field select{width:100%;min-width:0;background:#fbfdff;color:#20364a;border:1px solid #ccd9e3;border-radius:7px;padding:9px;font-size:13px}
+.calc-field input:focus,.calc-field select:focus{outline:2px solid #b6e2e5;border-color:#14899a}
+.calc-field small{color:#8493a2;font-size:10px;line-height:1.4}
+.calc-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;background:#f3f7fa;border-radius:8px;color:#4c6175;font-size:11px}
+.calc-inline b{direction:ltr;color:#087c90}
+.calc-mode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.calc-mode-row .calc-field{min-width:210px;max-width:310px;flex:1}
+.calc-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.calc-metric{padding:12px;background:#f6f9fb;border:1px solid #e0e8ee;border-radius:9px;min-width:0}
+.calc-metric small{display:block;color:#687d90;font-size:10px;line-height:1.5}
+.calc-metric strong{display:block;color:#1d3b50;font-size:20px;direction:ltr;text-align:right;margin:5px 0 2px;overflow-wrap:anywhere}
+.calc-metric span{display:block;color:#6b7d8e;font-size:10px;line-height:1.5}
+.calc-metric.emphasis{background:#eaf5f6;border-color:#c9e5e7}
+.calc-metric.emphasis strong{color:#087c90}
+.calc-recommendations{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.calc-recommendation{padding:11px;border:1px solid #dce6ec;border-radius:9px}
+.calc-recommendation small{display:block;color:#718396;font-size:10px;margin-bottom:5px}
+.calc-recommendation b{color:#203b50;font-size:13px;line-height:1.6}
+.calc-bottom{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.calc-formula{background:#f6f9fb;border:1px solid #e0e8ee;border-radius:8px;padding:10px;margin:7px 0;color:#41586d;font-size:11px;line-height:1.8}
+.calc-formula code{direction:ltr;display:block;text-align:left;white-space:normal;color:#126d7d;font-size:12px;margin-top:3px}
+.calc-warnings{margin:8px 0 0;padding:0 18px 0 0;color:#755b34;font-size:11px;line-height:1.8}
+.calc-warnings li{margin:3px 0}
+.calc-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.calc-footer p{margin:0;color:#718092;font-size:10px;line-height:1.7;max-width:950px}
+.calc-reset{background:#fff!important;color:#3d586d!important;border-color:#cbd9e3!important}
+@media(max-width:1000px){.calc-input-card,.calc-drive-card{grid-column:span 12}.calc-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.calc-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.app-tabs{padding:7px;flex-wrap:wrap}.app-tabs button{flex:1;padding:8px 6px}.app-tabs-note{display:none}.calc-page{padding:10px}.calc-heading{display:block}.calc-chip{display:inline-block;margin-top:9px}.calc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-results{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-bottom,.calc-recommendations{grid-template-columns:1fr}.calc-metric strong{font-size:17px}}
+</style></head><body>
 <header><div><h1>مختبر الميكاترونكس | Machinery Lab</h1><small>Automatic rotary filling machine · Interactive digital twin</small></div><div class="muted">3D ASSEMBLY / WIRING / PROCESS</div></header>
+
+<nav class="app-tabs" aria-label="أقسام المشروع">
+  <button id="tabMachine" class="active" type="button">المحاكاة ثلاثية الأبعاد</button>
+  <button id="tabCalculator" type="button">الحسابات الهندسية</button>
+  <span class="app-tabs-note">مختبر تصميم آلة التعبئة</span>
+</nav>
 <div id="error"></div>
-<div class="layout">
+<div id="machineLayout" class="layout">
 <aside class="panel left"><div class="section"><h2>المكونات الميكانيكية والإلكترونية</h2><input id="search" placeholder="بحث باسم القطعة..." style="width:100%"><div class="catalog-tools" style="margin-top:6px"><select id="category"><option value="all">جميع المكونات</option><option value="mechanical">ميكانيكية</option><option value="fluid">منظومة المياه</option><option value="electric">إلكترونية</option><option value="bottles">الزجاجات</option></select><button id="onlyLoose" title="عرض القطع المفصولة فقط">مفصولة</button></div><p id="assemblyCount" class="muted"></p><p id="assetProgress" class="note">تحميل نماذج FreeCAD...</p><div id="parts"></div></div>
 <div class="section"><h2 id="selectedName">اختاري قطعة</h2><p id="selectedInfo" class="hint">اضغطي على مجسم أو اختاريه من القائمة.</p><div class="buttons"><button id="detach">فصل</button><button id="attach">تركيب</button><button id="focus">تركيز الكاميرا</button></div><p class="note">في وضع التركيب: اسحبي القطعة في المشهد، ثم قرّبيها إلى موضعها الصحيح لتثبت. يمكن استخدام أزرار الفصل والتركيب أيضًا.</p></div>
 <div class="section"><h2>حالة الزجاجات</h2><div class="switches" id="presence"></div><p class="note">إلغاء الزجاجة يختبر حساس الوجود. أعيدي ضبط الدورة قبل تغيير المكونات.</p></div></aside>
 <main class="main"><div class="toolbar"><button id="quickRun" class="primary" title="إعادة ضبط وتركيب جميع القطع وتوصيلها وتشغيل الكود الحالي">▶ تركيب وتوصيل وتشغيل</button><button class="active" id="assemblyMode">تركيب</button><button id="wireMode" title="لوحة توصيل تفاعلية بأطراف كبيرة وواضحة">توصيل الأسلاك</button><button id="viewMode">استعراض</button><button id="explode">تفكيك الكل</button><button id="assemble">تركيب الكل</button><button id="home">الكاميرا الأصلية</button><button id="showWires">إظهار الأسلاك</button><button id="codeMode">Arduino IDE</button><button id="cadToggle" title="التبديل بين المجسمات الملونة ونماذج STL الأصلية">CAD الأصلي</button><button id="fullView" title="تكبير مساحة العرض">⛶</button></div><div class="view" id="view"><div class="overlay" id="hint">اسحبي قطعة أو اختاريها. لتدوير الكاميرا اسحبي الخلفية.</div><div class="run-strip" id="quickStatus">جاهز للتجميع والتشغيل</div><div class="camera-pad"><button id="isoCam">ISO</button><button id="topCam">TOP</button><button id="frontCam">FRONT</button><button id="sideCam">SIDE</button><button id="zoomIn">＋</button><button id="zoomOut">−</button><button id="fitCam">FIT</button></div></div><div id="editor" class="editor"><h2>محرر Arduino — تحكم برمجي بالمحاكاة</h2><p class="note">مفسر تعليمي لجزء من صياغة Arduino C++، وليس مترجم AVR. يدعم setup/loop و pinMode و digitalWrite و delay و delayMicroseconds و for و if(digitalRead(...) == HIGH/LOW) و Serial.println و Servo.attach/write (تمثيل زاوية). ينفذ الكود على نموذج المنافذ والحركة، دون تشغيل الدورة الآلية خلفه.</p><textarea id="sketch" spellcheck="false" aria-label="Arduino sketch"></textarea><div class="buttons"><button id="compile" class="primary">تحقق من الكود</button><button id="runCode" class="primary">تشغيل الكود</button><button id="stopCode">إيقاف الكود</button><button id="exampleCode">مثال التعبئة</button></div><pre id="serial">Serial monitor ready.</pre></div><div id="message" class="status" role="status">اختاري المكونات ثم وصّلي الدائرة.</div></main>
 <aside class="panel right"><div class="section"><h2>التوصيلات الكهربائية</h2><div class="field"><label>الطرف الأول</label><select id="portA"></select></div><div class="field"><label>الطرف الثاني</label><select id="portB"></select></div><div class="buttons"><button id="connect" class="primary">توصيل السلك</button><button id="auto">توصيل نموذجي</button><button id="clear">فصل الأسلاك</button></div><div class="wire-actions"><button id="wire2dToggle">لوحة التوصيل 2D</button><button id="wire3dToggle">توصيل 3D</button><button id="unlockWire">تهيئة للتعديل</button></div><p id="wireCount"></p><div id="wires"></div><details><summary>مخطط الأطراف المرجعي</summary><div id="ref"></div></details><p class="note">اختاري أطراف المجسمات الملونة أو القوائم. التحقق يعتمد على مخطط مرجعي محدد وليس حلًا كهربائيًا عامًا.</p></div>
 <div class="section"><h2>اختبار دورة التعبئة</h2><div class="field"><label>حجم التعبئة (mL)</label><input id="target" type="number" min="50" max="500" value="500"></div><div class="field"><label>تدفق المضخة الاسمي (mL/s)</label><input id="rate" type="number" min="5" max="100" value="50"></div><div class="field"><label>ماء الخزان الابتدائي (mL)</label><input id="tank" type="number" min="0" max="5000" value="5000"></div><div class="field"><label>سرعة المحاكاة</label><select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select></div><div class="buttons"><button id="start" class="primary">START</button><button id="stop">STOP</button><button id="estop" class="danger">E-STOP</button><button id="reset">RESET</button></div><p id="runState"></p><div class="metric"><div>ماء الخزان <b id="tankRead">5000</b></div><div>تدفق mL/s <b id="flowRead">0</b></div><div>زاوية المنصة <b id="angleRead">0°</b></div><div>مغطاة / 6 <b id="countRead">0</b></div></div><div id="bottleRead"></div><p class="note">الوزن المقدر = حجم الماء × 1 g/mL. القيم من النموذج الرياضي، وليست قراءات أجهزة حقيقية. التغطية نموذج مبسط.</p></div></aside></div>
+
+<section id="calculatorPage" class="calc-page" aria-hidden="true">
+  <div class="calc-shell">
+    <div class="calc-heading">
+      <div>
+        <h2>الحسابات الهندسية لآلة التعبئة</h2>
+        <p>اختاري العبوة وأدخلي أبعادها الفعلية. ستتغير الحسابات تلقائيًا لتقدير مقاس المنصة أو خطوة السير، وطول السير الناقل، ونبضات المحرك، والعزم والسرعة.</p>
+      </div>
+      <span class="calc-chip">ENGINEERING SIZING · ESTIMATE</span>
+    </div>
+
+    <div class="calc-grid">
+      <section class="calc-card calc-input-card">
+        <h3>1. نوع العبوة وأبعادها</h3>
+        <p class="subhead">القيم الجاهزة تقريبية كبداية فقط؛ قيسي العبوة الحقيقية قبل اعتماد التصميم.</p>
+        <div class="calc-fields">
+          <label class="calc-field">نوع العبوة
+            <select id="containerPreset">
+              <option value="can330">علبة مشروب 330 mL</option>
+              <option value="can500">علبة طويلة 500 mL</option>
+              <option value="paperCup">كوب شاي ورقي</option>
+              <option value="teaCup">كوب شاي زجاجي/سيراميك</option>
+              <option value="custom">عبوة مخصصة</option>
+            </select>
+          </label>
+          <label class="calc-field">ارتفاع العبوة (mm)<input id="containerHeightMm" type="number" min="1" step="0.5" value="115"></label>
+          <label class="calc-field">قطر الفوهة/الأعلى (mm)<input id="topDiameterMm" type="number" min="1" step="0.5" value="66"></label>
+          <label class="calc-field">قطر القاعدة (mm)<input id="bottomDiameterMm" type="number" min="1" step="0.5" value="66"></label>
+          <label class="calc-field">وزن العبوة الفارغة (g)<input id="tareMassG" type="number" min="0" step="0.5" value="15"></label>
+          <label class="calc-field">حجم التعبئة (mL)<input id="fillVolumeMl" type="number" min="0" step="1" value="330"></label>
+          <label class="calc-field">كثافة السائل (g/mL)<input id="fluidDensityGml" type="number" min="0.1" step="0.01" value="1"></label>
+          <label class="calc-field">الخلوص بين العبوات (mm)<input id="gapMm" type="number" min="0" step="1" value="10"></label>
+          <label class="calc-field">خلوص جانبي للسير (mm)<input id="sideClearanceMm" type="number" min="0" step="1" value="20"></label>
+          <label class="calc-field">ارتفاع فوهة التعبئة فوق الحافة (mm)<input id="nozzleClearanceMm" type="number" min="0" step="1" value="15"></label>
+        </div>
+        <div class="calc-inline"><span>كتلة العبوة بعد التعبئة (تقديرية)</span><b id="containerMassRead">0.345 kg</b></div>
+      </section>
+
+      <section class="calc-card calc-drive-card">
+        <h3>2. طريقة حركة الآلة ونظام القيادة</h3>
+        <div class="calc-mode-row">
+          <label class="calc-field">نوع الحركة
+            <select id="machineMode">
+              <option value="rotary">منصة دوارة — مثل المحاكاة الحالية</option>
+              <option value="linear">سير ناقل خطي</option>
+            </select>
+          </label>
+        </div>
+        <div id="rotaryFields">
+          <p class="subhead">إعدادات المنصة الدوارة</p>
+          <div class="calc-fields">
+            <label class="calc-field">عدد مواقع العبوات<input id="positions" type="number" min="2" max="24" step="1" value="6"></label>
+            <label class="calc-field">وزن المنصة (kg)<input id="tableMassKg" type="number" min="0" step="0.1" value="3"></label>
+            <label class="calc-field">احتكاك المحور (N·m)<input id="frictionTorqueNm" type="number" min="0" step="0.01" value="0.15"></label>
+            <label class="calc-field">زمن الانتقال بين موقعين (s)<input id="indexTimeS" type="number" min="0.1" step="0.1" value="1"></label>
+            <label class="calc-field">هامش حافة المنصة (mm)<input id="edgeMarginMm" type="number" min="0" step="1" value="20"></label>
+          </div>
+        </div>
+        <div id="linearFields" hidden>
+          <p class="subhead">إعدادات السير الناقل الخطي</p>
+          <div class="calc-fields">
+            <label class="calc-field">عدد العبوات على السير<input id="containersOnLine" type="number" min="1" step="1" value="6"></label>
+            <label class="calc-field">كتلة السير المتحركة (kg)<input id="beltMassKg" type="number" min="0" step="0.1" value="1"></label>
+            <label class="calc-field">معامل مقاومة الحركة<input id="resistanceCoeff" type="number" min="0" max="1" step="0.01" value="0.05"></label>
+            <label class="calc-field">ميل السير (درجة)<input id="slopeDeg" type="number" min="-30" max="30" step="1" value="0"></label>
+            <label class="calc-field">سرعة السير (m/s)<input id="beltSpeedMps" type="number" min="0.001" step="0.01" value="0.1"></label>
+            <label class="calc-field">زمن التسارع (s)<input id="accelerationTimeS" type="number" min="0.05" step="0.05" value="0.5"></label>
+          </div>
+        </div>
+        <div class="calc-inline"><span>نسبة تخفيض البكرات (الكبيرة ÷ الصغيرة)</span><b id="pulleyRatioRead">2.50 : 1</b></div>
+      </section>
+
+      <section class="calc-card calc-result-card">
+        <h3>3. النتائج المقترحة</h3>
+        <div class="calc-results">
+          <div class="calc-metric emphasis"><small>طول سير نقل الحركة المفتوح</small><strong id="resultBeltLength">—</strong><span>mm · لا يشمل سماحية الشدّ</span></div>
+          <div class="calc-metric"><small>عرض السير/المسار المقترح</small><strong id="resultBeltWidth">—</strong><span>mm · مع خلوص جانبي</span></div>
+          <div class="calc-metric"><small>المسافة بين مراكز العبوات</small><strong id="resultPitch">—</strong><span>mm</span></div>
+          <div class="calc-metric"><small>ارتفاع فوهة التعبئة المبدئي</small><strong id="resultNozzle">—</strong><span>mm من قاعدة العبوة</span></div>
+          <div class="calc-metric emphasis"><small>عزم المحرك التصميمي المطلوب</small><strong id="resultMotorTorque">—</strong><span>N·m · بعد معامل أمان</span></div>
+          <div class="calc-metric"><small>عدد نبضات المحرك لكل انتقال</small><strong id="resultPulses">—</strong><span id="resultPulseCaption">لكل فهرسة</span></div>
+          <div class="calc-metric"><small>سرعة المحرك القصوى التقديرية</small><strong id="resultMotorRpm">—</strong><span>RPM عند الحركة</span></div>
+          <div class="calc-metric"><small>حركة العبوة في كل انتقال</small><strong id="resultTravel">—</strong><span id="resultTravelCaption">mm</span></div>
+          <div class="calc-metric"><small id="resultGeometryLabel">قطر المنصة المقترح</small><strong id="resultGeometry">—</strong><span id="resultGeometryCaption">mm</span></div>
+          <div class="calc-metric"><small>نسبة تخفيض القيادة</small><strong id="resultRatio">—</strong><span>دورة المحرك لكل دورة خرج</span></div>
+          <div class="calc-metric"><small>عزم الخرج قبل معامل الأمان</small><strong id="resultOutputTorque">—</strong><span>N·m عند البكرة/المحور</span></div>
+          <div class="calc-metric"><small>كتلة الحمولة المتحركة</small><strong id="resultLoad">—</strong><span>kg · دون وزن المنصة في وضع السير</span></div>
+        </div>
+        <div class="calc-recommendations">
+          <div class="calc-recommendation"><small>نوع المحرك المقترح مبدئيًا</small><b id="resultMotorType">—</b></div>
+          <div class="calc-recommendation"><small>فئة الدرايفر المقترحة</small><b id="resultDriver">—</b></div>
+        </div>
+        <div class="calc-footer">
+          <p>اختيار المحرك النهائي يعتمد على منحنى العزم عند سرعة التشغيل، وتيار الملفات، والحرارة، والاحتكاك المقاس فعليًا. لا تختاري المحرك من قيمة عزم التثبيت وحدها.</p>
+          <button id="calcReset" class="calc-reset" type="button">إعادة الإعدادات الافتراضية</button>
+        </div>
+      </section>
+
+      <div class="calc-bottom">
+        <section class="calc-card">
+          <h3>4. كيف حُسبت النتائج؟</h3>
+          <div class="calc-formula"><b>طول السير المفتوح بين بكرتين</b><code>L = 2C + π(D + d)/2 + (D − d)²/(4C)</code><span> C المسافة بين المركزين، وD وd قطرا البكرتين.</span></div>
+          <div class="calc-formula"><b id="torqueFormulaTitle">عزم محرك المنصة الدوارة</b><code id="torqueFormula">Tmotor = SF × (J × α + Tf) / (ratio × η)</code><span id="torqueFormulaText">العزم يتأثر بعطالة المنصة والعبوات واحتكاك المحور وزمن الحركة.</span></div>
+          <div class="calc-formula"><b>نبضات المحرك</b><code id="stepsFormula">Pulses = steps/rev × microsteps × ratio ÷ number of positions</code><span>كل نبضة STEP تحرك المحرك بمقدار خطوة أو جزء خطوة حسب إعداد microstepping.</span></div>
+        </section>
+        <section class="calc-card">
+          <h3>5. ملاحظات هندسية مهمة</h3>
+          <ul id="calcWarnings" class="calc-warnings"></ul>
+          <p class="subhead" style="margin:12px 0 0">ملاحظة: طول سير نقل الحركة بين البكرات شيء مختلف عن طول أسلاك الكهرباء. طول الأسلاك يُقاس من مسار تمديدها الحقيقي، ولا يمكن استنتاجه من شكل العبوة.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -385,4 +557,144 @@ buildBoard();
 loadCAD();
 
 drawParts();renderWires();updateUI();setMode('view');requestAnimationFrame(()=>{fitAll();requestAnimationFrame(frame)});
-</script></body></html>
+</script>
+
+<script type="module">
+import { calculateMechanicalDesign } from './process.mjs';
+
+const calc$ = id => document.getElementById(id);
+const presets = {
+  can330: {containerHeightMm:115,topDiameterMm:66,bottomDiameterMm:66,tareMassG:15,fillVolumeMl:330},
+  can500: {containerHeightMm:168,topDiameterMm:66,bottomDiameterMm:66,tareMassG:24,fillVolumeMl:500},
+  paperCup: {containerHeightMm:90,topDiameterMm:80,bottomDiameterMm:55,tareMassG:8,fillVolumeMl:200},
+  teaCup: {containerHeightMm:85,topDiameterMm:70,bottomDiameterMm:48,tareMassG:150,fillVolumeMl:150}
+};
+const read = id => Number(calc$(id).value);
+const put = (id, value) => { calc$(id).textContent = value; };
+const fmt = (value, digits=1) => Number(value).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+const allCalcInputs = [...document.querySelectorAll('#calculatorPage input, #calculatorPage select')];
+
+function applyPreset(name) {
+  const preset = presets[name];
+  if (!preset) return;
+  for (const [id,value] of Object.entries(preset)) calc$(id).value = value;
+  renderCalculations();
+}
+function readDesign() {
+  return {
+    mode: calc$('machineMode').value,
+    containerHeightMm: read('containerHeightMm'),
+    topDiameterMm: read('topDiameterMm'),
+    bottomDiameterMm: read('bottomDiameterMm'),
+    tareMassG: read('tareMassG'),
+    fillVolumeMl: read('fillVolumeMl'),
+    fluidDensityGml: read('fluidDensityGml'),
+    gapMm: read('gapMm'),
+    sideClearanceMm: read('sideClearanceMm'),
+    nozzleClearanceMm: read('nozzleClearanceMm'),
+    positions: read('positions'),
+    tableMassKg: read('tableMassKg'),
+    frictionTorqueNm: read('frictionTorqueNm'),
+    indexTimeS: read('indexTimeS'),
+    edgeMarginMm: read('edgeMarginMm'),
+    containersOnLine: read('containersOnLine'),
+    beltMassKg: read('beltMassKg'),
+    resistanceCoeff: read('resistanceCoeff'),
+    slopeDeg: read('slopeDeg'),
+    beltSpeedMps: read('beltSpeedMps'),
+    accelerationTimeS: read('accelerationTimeS'),
+    centerDistanceMm: read('centerDistanceMm'),
+    drivePulleyDiameterMm: read('drivePulleyDiameterMm'),
+    drivenPulleyDiameterMm: read('drivenPulleyDiameterMm'),
+    stepsPerRev: read('stepsPerRev'),
+    microsteps: read('microsteps'),
+    driveEfficiency: read('driveEfficiency'),
+    safetyFactor: read('safetyFactor')
+  };
+}
+function renderCalculations() {
+  const mode = calc$('machineMode').value;
+  calc$('rotaryFields').hidden = mode !== 'rotary';
+  calc$('linearFields').hidden = mode !== 'linear';
+  const result = calculateMechanicalDesign(readDesign());
+  put('containerMassRead',fmt(result.containerMassKg,3)+' kg');
+  put('pulleyRatioRead',fmt(result.pulleyRatio,2)+' : 1');
+  put('resultBeltLength',fmt(result.beltLengthMm,1));
+  put('resultBeltWidth',fmt(result.beltWidthMm,0));
+  put('resultPitch',fmt(result.pitchMm,1));
+  put('resultNozzle',fmt(result.nozzleHeightMm,1));
+  put('resultMotorTorque',fmt(result.motorTorqueDesignNm,3));
+  put('resultPulses',fmt(result.pulsesRounded,0));
+  put('resultMotorRpm',fmt(result.motorRpm,1));
+  put('resultTravel',fmt(result.travelPerIndexMm,1));
+  put('resultRatio',fmt(result.pulleyRatio,2)+' : 1');
+  put('resultOutputTorque',fmt(result.outputTorqueNm,3));
+  put('resultLoad',fmt(mode === 'rotary' ? result.totalContainerLoadKg : result.massKg,2));
+  put('resultMotorType',result.motorRecommendation);
+  put('resultDriver',result.driverRecommendation);
+  if (mode === 'rotary') {
+    put('resultPulseCaption','نبضة لكل انتقال بين موقعين');
+    put('resultTravelCaption','mm على مسار مراكز العبوات');
+    put('resultGeometryLabel','قطر المنصة المقترح');
+    put('resultGeometry',fmt(result.tableDiameterMm,0));
+    put('resultGeometryCaption','mm · مع هامش الحافة');
+    put('torqueFormulaTitle','عزم محرك المنصة الدوارة');
+    put('torqueFormula','Tmotor = SF × (J × α + Tf) / (ratio × η)');
+    put('torqueFormulaText','J عطالة المنصة والعبوات، وα التسارع الزاوي، وTf احتكاك المحور.');
+    put('stepsFormula','Pulses = steps/rev × microsteps × ratio ÷ positions');
+  } else {
+    put('resultPulseCaption','نبضة لكل خطوة عبوة واحدة');
+    put('resultTravelCaption','mm · خطوة السير لكل عبوة');
+    put('resultGeometryLabel','قوة السحب المطلوبة');
+    put('resultGeometry',fmt(Math.abs(result.forceN),1));
+    put('resultGeometryCaption','N · مقدار قوة السحب');
+    put('torqueFormulaTitle','عزم محرك السير الخطي');
+    put('torqueFormula','Tmotor = SF × |F × r| / (ratio × η)');
+    put('torqueFormulaText','F مقاومة الحركة والتسارع والميل، وr نصف قطر بكرة القيادة.');
+    put('stepsFormula','Pulses = pitch ÷ (π × pulley diameter) × steps/rev × microsteps × ratio');
+  }
+  const list = calc$('calcWarnings');
+  list.replaceChildren();
+  for (const warning of result.warnings) {
+    const li = document.createElement('li');
+    li.textContent = warning;
+    list.append(li);
+  }
+}
+function showTab(tab) {
+  const calculator = tab === 'calculator';
+  calc$('machineLayout').classList.toggle('app-hidden',calculator);
+  calc$('calculatorPage').classList.toggle('open',calculator);
+  calc$('calculatorPage').setAttribute('aria-hidden',String(!calculator));
+  calc$('tabMachine').classList.toggle('active',!calculator);
+  calc$('tabCalculator').classList.toggle('active',calculator);
+  if (!calculator) window.dispatchEvent(new Event('resize'));
+  else renderCalculations();
+}
+calc$('tabMachine').addEventListener('click',()=>showTab('machine'));
+calc$('tabCalculator').addEventListener('click',()=>showTab('calculator'));
+calc$('containerPreset').addEventListener('change',event=>applyPreset(event.target.value));
+calc$('machineMode').addEventListener('change',renderCalculations);
+for (const input of allCalcInputs) {
+  if (input.id !== 'containerPreset' && input.id !== 'machineMode') {
+    input.addEventListener('input',()=>{calc$('containerPreset').value='custom';renderCalculations()});
+    input.addEventListener('change',renderCalculations);
+  }
+}
+calc$('calcReset').addEventListener('click',()=>{
+  calc$('containerPreset').value='can330';
+  calc$('machineMode').value='rotary';
+  const defaults = {
+    gapMm:10,sideClearanceMm:20,nozzleClearanceMm:15,positions:6,tableMassKg:3,
+    frictionTorqueNm:0.15,indexTimeS:1,edgeMarginMm:20,containersOnLine:6,
+    beltMassKg:1,resistanceCoeff:0.05,slopeDeg:0,beltSpeedMps:0.1,
+    accelerationTimeS:0.5,centerDistanceMm:100,drivePulleyDiameterMm:16,
+    drivenPulleyDiameterMm:40,stepsPerRev:200,microsteps:16,driveEfficiency:0.9,safetyFactor:2,
+    fluidDensityGml:1
+  };
+  for (const [id,value] of Object.entries(defaults)) calc$(id).value=value;
+  applyPreset('can330');
+});
+renderCalculations();
+</script>
+</body></html>
