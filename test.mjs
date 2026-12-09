@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fresh, tick, angle } from './process.mjs';
+import { fresh, tick, angle, calculateMechanicalDesign } from './process.mjs';
 const all=Array(6).fill(true);
 function run(present=all,tank=5000,target=500,rate=50){
  const s=fresh(tank);
@@ -15,7 +15,6 @@ s=run(all,5000,250,20);assert.equal(s.capped.filter(Boolean).length,6);assert.eq
 s=fresh();s.phase='index';s.elapsed=.6;assert.ok(Math.abs(angle(s)-Math.PI/6)<1e-9);
 console.log('All process tests passed');
 
-import { calculateMechanicalDesign } from './process.mjs';
 
 const rotary = calculateMechanicalDesign({
   mode: 'rotary', containerHeightMm: 115, topDiameterMm: 66,
