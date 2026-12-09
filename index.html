@@ -146,6 +146,16 @@
             <label class="calc-field">زمن التسارع (s)<input id="accelerationTimeS" type="number" min="0.05" step="0.05" value="0.5"></label>
           </div>
         </div>
+        <p class="subhead" style="margin:14px 0 9px">نظام نقل الحركة والتحكم بالمحرك</p>
+        <div class="calc-fields">
+          <label class="calc-field">المسافة بين مركزي البكرتين (mm)<input id="centerDistanceMm" type="number" min="1" step="1" value="100"></label>
+          <label class="calc-field">قطر بكرة المحرك الصغيرة (mm)<input id="drivePulleyDiameterMm" type="number" min="1" step="1" value="16"></label>
+          <label class="calc-field">قطر بكرة الخرج الكبيرة (mm)<input id="drivenPulleyDiameterMm" type="number" min="1" step="1" value="40"></label>
+          <label class="calc-field">خطوات المحرك لكل دورة<input id="stepsPerRev" type="number" min="1" step="1" value="200"></label>
+          <label class="calc-field">Microstepping<input id="microsteps" type="number" min="1" step="1" value="16"></label>
+          <label class="calc-field">كفاءة نقل الحركة (0–1)<input id="driveEfficiency" type="number" min="0.1" max="1" step="0.01" value="0.9"></label>
+          <label class="calc-field">معامل الأمان للعزم<input id="safetyFactor" type="number" min="1" step="0.1" value="2"></label>
+        </div>
         <div class="calc-inline"><span>نسبة تخفيض البكرات (الكبيرة ÷ الصغيرة)</span><b id="pulleyRatioRead">2.50 : 1</b></div>
       </section>
 
@@ -163,7 +173,7 @@
           <div class="calc-metric"><small id="resultGeometryLabel">قطر المنصة المقترح</small><strong id="resultGeometry">—</strong><span id="resultGeometryCaption">mm</span></div>
           <div class="calc-metric"><small>نسبة تخفيض القيادة</small><strong id="resultRatio">—</strong><span>دورة المحرك لكل دورة خرج</span></div>
           <div class="calc-metric"><small>عزم الخرج قبل معامل الأمان</small><strong id="resultOutputTorque">—</strong><span>N·m عند البكرة/المحور</span></div>
-          <div class="calc-metric"><small>كتلة الحمولة المتحركة</small><strong id="resultLoad">—</strong><span>kg · دون وزن المنصة في وضع السير</span></div>
+          <div class="calc-metric"><small>كتلة الحمولة المتحركة</small><strong id="resultLoad">—</strong><span id="resultLoadCaption">kg · كتلة العبوات فقط</span></div>
         </div>
         <div class="calc-recommendations">
           <div class="calc-recommendation"><small>نوع المحرك المقترح مبدئيًا</small><b id="resultMotorType">—</b></div>
@@ -630,6 +640,7 @@ function renderCalculations() {
   put('resultRatio',fmt(result.pulleyRatio,2)+' : 1');
   put('resultOutputTorque',fmt(result.outputTorqueNm,3));
   put('resultLoad',fmt(mode === 'rotary' ? result.totalContainerLoadKg : result.massKg,2));
+  put('resultLoadCaption',mode === 'rotary' ? 'kg · كتلة العبوات فقط، دون المنصة' : 'kg · العبوات مع السير المتحرك');
   put('resultMotorType',result.motorRecommendation);
   put('resultDriver',result.driverRecommendation);
   if (mode === 'rotary') {
