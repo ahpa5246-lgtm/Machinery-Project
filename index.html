@@ -726,9 +726,13 @@ calc$('tabMachine').addEventListener('click',()=>showTab('machine'));
 calc$('tabCalculator').addEventListener('click',()=>showTab('calculator'));
 calc$('containerPreset').addEventListener('change',event=>applyPreset(event.target.value));
 calc$('machineMode').addEventListener('change',renderCalculations);
+const containerGeometryInputs = new Set(['containerHeightMm','topDiameterMm','bottomDiameterMm','tareMassG','fillVolumeMl']);
 for (const input of allCalcInputs) {
   if (input.id !== 'containerPreset' && input.id !== 'machineMode') {
-    input.addEventListener('input',()=>{calc$('containerPreset').value='custom';renderCalculations()});
+    input.addEventListener('input',()=>{
+      if (containerGeometryInputs.has(input.id)) calc$('containerPreset').value='custom';
+      renderCalculations();
+    });
     input.addEventListener('change',renderCalculations);
   }
 }
