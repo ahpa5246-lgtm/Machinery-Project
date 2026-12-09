@@ -14,3 +14,42 @@ s=run(all,100);assert.ok(s.fault);assert.equal(s.tank,0);assert.equal(Math.round
 s=run(all,5000,250,20);assert.equal(s.capped.filter(Boolean).length,6);assert.equal(Math.round(s.tank),3500);
 s=fresh();s.phase='index';s.elapsed=.6;assert.ok(Math.abs(angle(s)-Math.PI/6)<1e-9);
 console.log('All process tests passed');
+
+import { calculateMechanicalDesign } from './process.mjs';
+
+const rotary = calculateMechanicalDesign({
+  mode: 'rotary', containerHeightMm: 115, topDiameterMm: 66,
+  bottomDiameterMm: 66, tareMassG: 15, fillVolumeMl: 330,
+  positions: 6, drivePulleyDiameterMm: 16, drivenPulleyDiameterMm: 40,
+  centerDistanceMm: 100, stepsPerRev: 200, microsteps: 16
+});
+assert.equal(rotary.indexAngleDeg, 60);
+assert.equal(rotary.pulsesRounded, 1333);
+assert.ok(Math.abs(rotary.beltLengthMm - 289.4) < 0.2);
+assert.ok(rotary.tableDiameterMm > 200);
+assert.ok(rotary.motorTorqueDesignNm > 0);
+
+const linear = calculateMechanicalDesign({
+  mode: 'linear', containerHeightMm: 168, topDiameterMm: 66,
+  bottomDiameterMm: 66, tareMassG: 24, fillVolumeMl: 500,
+  containersOnLine: 6, beltMassKg: 1, beltSpeedMps: 0.1
+});
+assert.ok(linear.pulsesRounded > 0);
+assert.ok(linear.motorRpm > 0);
+assert.equal(linear.nozzleHeightMm, 183);
+assert.ok(linear.motorTorqueDesignNm > 0);
+
+const paperCup = calculateMechanicalDesign({
+  mode: 'rotary', containerHeightMm: 90, topDiameterMm: 80,
+  bottomDiameterMm: 55, tareMassG: 8, fillVolumeMl: 200,
+  positions: 6
+});
+const ceramicCup = calculateMechanicalDesign({
+  mode: 'rotary', containerHeightMm: 85, topDiameterMm: 70,
+  bottomDiameterMm: 48, tareMassG: 150, fillVolumeMl: 150,
+  positions: 6
+});
+assert.ok(paperCup.tableDiameterMm > 0);
+assert.ok(ceramicCup.motorTorqueDesignNm > paperCup.motorTorqueDesignNm);
+assert.ok(paperCup.warnings.some(w => w.includes('مخروطية')));
+console.log('Mechanical sizing tests passed');
