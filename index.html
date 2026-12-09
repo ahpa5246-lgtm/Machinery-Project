@@ -12,6 +12,9 @@
 @media(max-width:850px){.wiring-bar button{font-size:10px}.wiring-hint{font-size:11px}}
  .main.wire-expanded{position:fixed;inset:0;width:100%;height:100dvh;z-index:100;min-height:0;background:#e8eff4}.main.wire-expanded .view{flex:1;min-height:0}.wire-pin .pin-target{fill:transparent;pointer-events:all}.wire-pin:hover .pin-target,.wire-pin:focus .pin-target{fill:#dbeef6;fill-opacity:.8}.wire-pin.chosen .pin-target{fill:#ccedf0;fill-opacity:.9}.wire-pin.suggested .pin-target{fill:#e2f6e9;fill-opacity:.65}.wire-pin text{font-size:13px}.wiring-bar #wexpand{font-weight:700}.wiring-bar #wedit{background:#eaf4fa}.wire-filter-active{background:#087c90!important;color:white!important}
 /* Engineering calculator tab */
+.layout:not(.app-hidden){height:calc(100dvh - 108px)}
+.layout:not(.app-hidden) .panel{max-height:calc(100dvh - 108px)}
+@media(max-width:850px){.layout:not(.app-hidden){height:auto}.layout:not(.app-hidden) .panel{max-height:none}}
 .app-tabs{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#f8fafc;border-bottom:1px solid var(--line)}
 .app-tabs button{border-radius:20px;padding:8px 15px;font-weight:650;font-size:12px}
 .app-tabs .active{background:#087c90;color:#fff;border-color:#087c90}
@@ -162,7 +165,7 @@
       <section class="calc-card calc-result-card">
         <h3>3. النتائج المقترحة</h3>
         <div class="calc-results">
-          <div class="calc-metric emphasis"><small>طول سير نقل الحركة المفتوح</small><strong id="resultBeltLength">—</strong><span>mm · لا يشمل سماحية الشدّ</span></div>
+          <div class="calc-metric emphasis"><small>طول السير المفتوح بين البكرتين</small><strong id="resultBeltLength">—</strong><span>mm · لا يشمل سماحية الشدّ</span></div>
           <div class="calc-metric"><small>عرض السير/المسار المقترح</small><strong id="resultBeltWidth">—</strong><span>mm · مع خلوص جانبي</span></div>
           <div class="calc-metric"><small>المسافة بين مراكز العبوات</small><strong id="resultPitch">—</strong><span>mm</span></div>
           <div class="calc-metric"><small>ارتفاع فوهة التعبئة المبدئي</small><strong id="resultNozzle">—</strong><span>mm من قاعدة العبوة</span></div>
@@ -188,7 +191,8 @@
       <div class="calc-bottom">
         <section class="calc-card">
           <h3>4. كيف حُسبت النتائج؟</h3>
-          <div class="calc-formula"><b>طول السير المفتوح بين بكرتين</b><code>L = 2C + π(D + d)/2 + (D − d)²/(4C)</code><span> C المسافة بين المركزين، وD وd قطرا البكرتين.</span></div>
+          <div class="calc-formula"><b>تباعد العبوات وحجم المنصة</b><code>pitch = Dmax + gap · R = pitch / (2 sin(π/N))</code><span>في المنصة الدوارة نضيف نصف قطر العبوة وهامش الحافة لحساب قطر المنصة.</span></div>
+          <div class="calc-formula"><b>طول السير المفتوح بين بكرتين</b><code>L = 2C + π(D + d)/2 + (D − d)²/(4C)</code><span>C المسافة بين المركزين، وD وd قطرا البكرتين.</span></div>
           <div class="calc-formula"><b id="torqueFormulaTitle">عزم محرك المنصة الدوارة</b><code id="torqueFormula">Tmotor = SF × (J × α + Tf) / (ratio × η)</code><span id="torqueFormulaText">العزم يتأثر بعطالة المنصة والعبوات واحتكاك المحور وزمن الحركة.</span></div>
           <div class="calc-formula"><b>نبضات المحرك</b><code id="stepsFormula">Pulses = steps/rev × microsteps × ratio ÷ number of positions</code><span>كل نبضة STEP تحرك المحرك بمقدار خطوة أو جزء خطوة حسب إعداد microstepping.</span></div>
         </section>
