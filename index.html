@@ -171,6 +171,7 @@
           <div class="calc-metric"><small>ارتفاع فوهة التعبئة المبدئي</small><strong id="resultNozzle">—</strong><span>mm من قاعدة العبوة</span></div>
           <div class="calc-metric emphasis"><small>عزم المحرك التصميمي المطلوب</small><strong id="resultMotorTorque">—</strong><span>N·m · بعد معامل أمان</span></div>
           <div class="calc-metric"><small>عدد نبضات المحرك لكل انتقال</small><strong id="resultPulses">—</strong><span id="resultPulseCaption">لكل فهرسة</span></div>
+          <div class="calc-metric"><small id="resultIndexAngleLabel">زاوية انتقال المنصة</small><strong id="resultIndexAngle">—</strong><span id="resultIndexAngleCaption">درجة</span></div>
           <div class="calc-metric"><small>سرعة المحرك القصوى التقديرية</small><strong id="resultMotorRpm">—</strong><span>RPM عند الحركة</span></div>
           <div class="calc-metric"><small>حركة العبوة في كل انتقال</small><strong id="resultTravel">—</strong><span id="resultTravelCaption">mm</span></div>
           <div class="calc-metric"><small id="resultGeometryLabel">قطر المنصة المقترح</small><strong id="resultGeometry">—</strong><span id="resultGeometryCaption">mm</span></div>
@@ -640,6 +641,15 @@ function renderCalculations() {
   put('resultMotorTorque',fmt(result.motorTorqueDesignNm,3));
   put('resultPulses',fmt(result.pulsesRounded,0));
   put('resultMotorRpm',fmt(result.motorRpm,1));
+  if (mode === 'rotary') {
+    put('resultIndexAngleLabel','زاوية انتقال المنصة');
+    put('resultIndexAngle',fmt(result.actualIndexAngleDeg,2)+'°');
+    put('resultIndexAngleCaption','درجة بعد تقريب نبضات المحرك');
+  } else {
+    put('resultIndexAngleLabel','سرعة السير');
+    put('resultIndexAngle',fmt(result.beltSpeedMps,2));
+    put('resultIndexAngleCaption','m/s');
+  }
   put('resultTravel',fmt(result.travelPerIndexMm,1));
   put('resultRatio',fmt(result.pulleyRatio,2)+' : 1');
   put('resultOutputTorque',fmt(result.outputTorqueNm,3));
