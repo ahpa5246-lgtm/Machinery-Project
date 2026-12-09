@@ -64,7 +64,7 @@ export function calculateMechanicalDesign(input = {}) {
 
   let results;
   if (mode === "rotary") {
-    const positions = Math.max(2, Math.round(num(input.positions, 6)));
+    const positions = clamp(Math.round(num(input.positions, 6)), 2, 24);
     const tableMassKg = Math.max(0, num(input.tableMassKg, 3));
     const frictionTorqueNm = Math.max(0, num(input.frictionTorqueNm, 0.15));
     const indexTimeS = Math.max(0.1, num(input.indexTimeS, 1));
