@@ -118,15 +118,24 @@ const arabicChapters=[
 ['ماذا يحدث للمحرك؟','عندما تبعد العبوة عن محور الدوران، يصبح تسريعها أصعب. وإذا تضاعفت المسافة، تصبح مساهمتها في عزم القصور الذاتي أربعة أضعاف. لهذا نتحقق من العزم والسرعة معًا.',2],
 ['جرّبي قرارًا هندسيًا','حددي نوع العبوة والهدف بالدقيقة. قارني معدل الإنتاج المحسوب بهدفك ثم شغّلي المحاكاة. غيّري زمن الدوران قليلًا وراقبي أثره على الإنتاج وعلى عزم المحرك.',0]];
 const chapters=ar?arabicChapters:englishChapters;
+const arabicAudio = []; /* bundled narration */
+let activeTrack;
 let page=0,reading=false,serial=0;
-function stopVoice(){serial++;window.speechSynthesis?.cancel()}
+function stopVoice(){serial++;activeTrack?.pause();activeTrack=null;window.speechSynthesis?.cancel()}
 function startPresentation(){
-  reading=Boolean(window.speechSynthesis);
+  reading=Boolean(ar&&arabicAudio.length||window.speechSynthesis);
   put('voice',reading?'Ⅱ Stop narration':'Audio unavailable');
   show(0);
 }
 function speak(){
 if(!reading)return;
+if(ar&&arabicAudio[page]){
+  const ticket=serial;
+  activeTrack=new Audio(arabicAudio[page]);
+  activeTrack.onended=()=>{if(ticket===serial&&reading)show(page+1)};
+  activeTrack.play().catch(()=>{if(ticket===serial){reading=false;put('voice','إعادة تشغيل الصوت')}});
+  return;
+}
 let ticket=serial, u=new SpeechSynthesisUtterance(chapters[page].slice(0,2).join(' '));
 u.lang=ar?'ar-SA':'en-US';u.rate=page===2?.94:1.02;u.pitch=1;
 const voices=speechSynthesis.getVoices().filter(voice=>voice.lang.toLowerCase().startsWith(ar?'ar':'en'));
@@ -151,7 +160,7 @@ if (preview && model) {
 $('back').disabled=!page;put('next',page===3?'Open studio →':page?'Next →':'Begin →');
 $('slide').className='';void $('slide').offsetHeight;$('slide').className='fade';speak()}
 $('next').onclick=()=>show(page+1);$('back').onclick=()=>show(page-1);
-$('voice').hidden=!window.speechSynthesis;
+$('voice').hidden=!(window.speechSynthesis||ar&&arabicAudio.length);
 $('voice').onclick=()=>{reading=!reading;stopVoice();put('voice',reading?'Ⅱ Stop narration':'◖ Listen');speak()};
 document.onkeydown=e=>{if($('intro').hidden)return;if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1);if(e.key==='Escape')finish()};
 const num=k=>Number($(k).value), fmt=(v,d=2)=>v.toFixed(d), row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';
