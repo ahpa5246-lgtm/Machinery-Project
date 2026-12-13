@@ -1,0 +1,52 @@
+name: Bundle Arabic narration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.html]
+permissions:
+  contents: write
+jobs:
+  narration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install edge-tts
+      - name: Render Arabic presenter audio
+        run: |
+          python - <<'PY'
+          import asyncio, base64, json, re, tempfile
+          from pathlib import Path
+          import edge_tts
+          page = Path("index.html")
+          html = page.read_text()
+          placeholder = "const arabicAudio = []; /* bundled narration */"
+          if placeholder not in html:
+              raise SystemExit(0)
+          block = html.split("const arabicChapters=[", 1)[1].split("const chapters=", 1)[0]
+          scenes = re.findall(r"\['([^']+)','([^']+)',\d\]", block)
+          if len(scenes) != 4:
+              raise ValueError("Expected four Arabic presentation scenes")
+          async def render():
+              clips = []
+              with tempfile.TemporaryDirectory() as directory:
+                  for index, (title, script) in enumerate(scenes):
+                      output = Path(directory) / f"{index}.mp3"
+                      speech = edge_tts.Communicate(title + " " + script, "ar-SA-HamedNeural", rate="-3%")
+                      await speech.save(str(output))
+                      clips.append("data:audio/mpeg;base64," + base64.b64encode(output.read_bytes()).decode())
+              page.write_text(html.replace(placeholder, "const arabicAudio = " + json.dumps(clips) + ";"))
+          asyncio.run(render())
+          PY
+      - name: Publish audio with the presentation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Bundle four Arabic narration tracks"
+            git push
+          fi
