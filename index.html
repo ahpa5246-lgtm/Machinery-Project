@@ -1,4 +1,178 @@
-<!doctype html>
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flowform — Rotary filling lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f4;color:#112f2b;font:16px/1.5 "Segoe UI",Arial,sans-serif;--g:#087956;--line:#dce8e3}
+header,nav,.row,footer,.brand,button,a{display:flex;align-items:center;gap:12px}header,footer,.row{justify-content:space-between}header{padding:17px 4%;background:white;border-bottom:1px solid var(--line)}.brand{font-size:24px;font-weight:700;letter-spacing:-1px}.logo{background:var(--g);border-radius:14px;padding:8px;width:42px;height:42px}
+button,a,input,select{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:13px;padding:11px 16px;text-decoration:none}button,a{cursor:pointer;font-weight:600;justify-content:center;font-size:15px}button:hover,a:hover{background:#e6f7ef;color:#174738}.go{background:var(--g);color:white;border-color:transparent}.icon{width:19px;height:19px}
+main{max-width:1800px;margin:auto;padding:2.4vw 3%}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,3vw,55px);letter-spacing:-.05em;line-height:1.12}h2{font-size:23px;letter-spacing:-.04em;margin-bottom:18px}small,.tag{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--g)}.grid{display:grid;grid-template-columns:1fr 1.85fr 1fr;gap:16px;margin:24px 0;align-items:start}article,aside{border:1px solid var(--line);background:white;border-radius:25px;overflow:hidden;box-shadow:0 8px 25px #183e3005}aside,.pad{padding:clamp(16px,1.65vw,32px)}.hero{background:linear-gradient(130deg,#0e493d,#062d2b);padding:22px;color:white;border-radius:19px}.hero small{color:#a9edcb}.big{font-size:clamp(34px,3vw,58px);line-height:1.35;letter-spacing:-2px}.data .row,#parts .row{padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}.row b{text-align:right}label{display:block;margin:15px 0 5px;font-weight:600;font-size:15px}input,select{width:100%;padding:11px;background:#f6f9f8;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}summary{cursor:pointer;font-weight:600;color:var(--g);padding:15px 0}details,p,.muted{color:#516b64}details{font-size:15px}details a{margin-top:6px}.badge{background:#e1f7ea;color:#096242;border-radius:12px;padding:11px;margin-top:12px;font-weight:600}.bad{background:#fff0df;color:#923d13}.scene{background:radial-gradient(ellipse at center,#fff 25%,#e8f3ee);position:relative}.scene svg,#art svg{width:100%;display:block}.scene .row{padding:18px 20px 0}.scene button{padding:8px 12px}#parts p{font-size:14px}#parts b{white-space:nowrap}#intro{position:fixed;inset:0;background:white;z-index:5;display:flex;flex-direction:column;overflow:auto}#intro header{border:none}#slide{display:grid;grid-template-columns:.94fr 1.15fr;align-items:center;margin:auto;padding:2% 5%;width:100%;max-width:1850px}#slide h1{font-size:clamp(44px,5.5vw,100px);line-height:1.02;margin:22px 0;color:#167553}#slide p{font-size:clamp(19px,1.65vw,31px);color:#398164;max-width:36em}#art{background:radial-gradient(ellipse,#e6f7ee,transparent 69%)}footer{padding:22px 5%;border-top:1px solid var(--line);flex-wrap:wrap}.dots{display:flex;gap:6px}.dots button{padding:0;width:34px;height:7px;background:#dcece5;border:0}.dots .on{background:var(--g)}.fade{animation:in .8s both}@keyframes in{from{opacity:0;transform:translateY(9px)}}[hidden]{display:none!important}body:has(#intro:not([hidden])){overflow:hidden}#status{font-size:14px}.wide{width:100%;margin-top:14px}
+@media(max-width:1050px){main{padding:16px}.grid{grid-template-columns:1fr 1.45fr 1fr;gap:8px}aside,.pad{padding:13px}.hero{padding:12px}.data .row{font-size:14px}}
+@media(max-width:850px){.grid,#slide{grid-template-columns:1fr}aside:last-child{grid-row:1}#slide h1{font-size:41px}#art{max-width:500px;margin:auto;width:100%}header,nav{flex-wrap:wrap;gap:6px}button,a{font-size:14px;padding:9px}footer{gap:14px}.dots button{width:24px}.brand{font-size:20px}#slide{padding-top:26px}.row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{header,button,#intro,footer{display:none!important}.grid{display:block}aside,article{break-inside:avoid}.hero,.hero small{color:black}.scene{max-width:450px;margin:auto}}
+.grid>*{min-width:0}#art svg{max-height:65vh}button:disabled{opacity:.54;cursor:default}.data .row{flex-wrap:wrap}.hero{overflow-wrap:anywhere}#cost{font-size:22px;color:var(--g)}@media(max-width:850px){#slide{flex-shrink:0}#intro footer{position:sticky;bottom:0;background:white}} 
+</style>
+<header><div class="brand"></div><nav><button onclick="show(0)"><img alt="" class="icon" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/presentation.svg">Replay introduction</button><a href="?lab" lang="ar">3D Lab · العربية ↗</a><button class="go" onclick="print()"><img alt="" class="icon" style="filter:invert(1)" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/printer.svg">Print report</button></nav></header>
+<main id="app"><small>Mechatronics &nbsp; / &nbsp; Design studio</small><h1>Rotary filling line</h1>
+<div class="grid">
+<aside><h2>Performance</h2><div id="results" aria-live="polite"></div><details><summary>Show calculations</summary><div id="math"></div></details>
+<details><summary>Engineering references</summary><a href="https://www.orientalmotor.com/motor-sizing/indexTable-sizing.html" target="_blank">Index table sizing ↗</a><a href="https://www.orientalmotor.com/motor-sizing/beltConveyor-sizing.html" target="_blank">Belt drive sizing ↗</a><a href="https://www.rexnord.com/contentitems/techlibrary/documents/fte5-083_a4_productsheet" target="_blank">Beverage transport ↗</a></details></aside>
+<article><div class="scene"><div class="row"><small id="caption"></small><button id="play">▶ Run cycle</button></div><div id="drawing"></div><div id="status" style="padding:0 20px 18px"></div></div>
+<div class="pad"><div class="row"><h2>Project equipment</h2><strong id="cost"></strong></div><p>Estimated parts budget · USD</p><div id="parts"></div>
+<details><summary>Assembly tools & exclusions</summary>Multimeter, crimping tool, wire stripper, hex keys, calipers, graduated cylinder and tachometer. Tools, labor, freight and tax excluded. Prices are classroom allowances, not supplier quotes. Water only. Soda refers to bottle shape.</details></div></article>
+<aside><h2>Components</h2><form id="form">
+<label for="kind">Container</label><select id="kind"><option>Small PET · 330 mL</option><option selected>Water PET · 500 mL</option><option>Large PET · 1.5 L</option><option>Soda PET · 2 L</option></select>
+<div class="pair"><div><label for="batch">Batch size</label><input id="batch" type="number" required min="1" max="100000" value="60"></div><div><label for="slots">Stations</label><select id="slots"><option>Auto</option><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option></select></div></div>
+<label for="drive">Table gearmotor · 24 V DC</label><select id="drive"><option>Automatic</option><option>1 N·m</option><option>3 N·m</option><option>6 N·m</option><option>12 N·m</option><option>25 N·m</option></select>
+<label for="flow">Pump flow · mL/s</label><input type="number" id="flow" required min="50" max="1000" value="250">
+<div class="pair"><div><label for="time">Index · s</label><input type="number" required id="time" step=".05" min=".4" max="3" value="1"></div><div><label for="gap">Gap · mm</label><input id="gap" type="number" required min="10" max="80" value="25"></div></div>
+<details><summary>Mechanical assumptions</summary>
+<label for="plate">Plate mass · kg</label><input type="number" required id="plate" min="1" max="30" step=".1" value="3">
+<label for="drag">Bearing drag · N·m</label><input type="number" required min="0" max="5" step=".01" id="drag" value=".15">
+<label for="factor">Design factor</label><input type="number" required id="factor" min="1" max="4" step=".1" value="1.5">
+<p id="geometry"></p></details>
+<button class="wide" type="reset">Reset example</button></form><p id="err" role="alert"></p></aside></div>
+<p>Preliminary sizing for a teaching prototype. Check measured drag, bottle stability, transfer timing, motor torque–speed curves, braking, thermal duty and guarding before fabrication.</p></main>
+<section id="intro"><header><div class="brand"></div><nav><button id="voice">◖ Listen</button><button onclick="finish()">Skip to studio ↗</button></nav></header>
+<div id="slide"><div><small id="chapter"></small><h1 id="headline"></h1><p id="scriptText"></p></div><div id="art"></div></div>
+<footer><div class="dots" id="dots"></div><nav><button id="back">← Back</button><button class="go" id="next"></button></nav></footer></section>
+<script>
+const $=id=>document.getElementById(id), put=(id,s)=>$(id).innerHTML=s;
+document.querySelectorAll('.brand').forEach(el=>el.innerHTML='<svg class="logo" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2Q3 12 4 15a8 8 0 0016 0Q21 12 12 2ZM4 14q4-4 8 0t8 0"/></svg>Flowform');
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function machine(id,n=6,kind=1,focus=0){
+const grad=(name,colors)=>'<linearGradient id="'+id+name+'">'+colors.split(' ').map((c,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>';
+const paint=name=>'url(#'+id+name+')',steel=paint('s'),dark=paint('d'),green=paint('g');
+const tube=(x,y,w,h,f=steel)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/7}" fill="${f}"/>`;
+function bottle(x,y,i,scale=1){
+return `<g transform="translate(${x} ${y}) scale(${scale*[.82,1,1.22,1.28][kind]})">
+<ellipse rx="20" ry="7" fill="#002c2c" opacity=".24"/>
+<path d="M-9-77v10Q-9-63-18-54L-18-6Q-18 5 0 2Q18 5 18-6V-54Q9-63 9-67V-77Z" fill="${paint('b')}" stroke="#7baaa7"/>
+<rect ${i>=0?'data-liquid="'+i+'"':''} x="-16" y="-51" rx="5" width="32" height="50" fill="#42bfae" opacity=".58"/>
+<path d="M-12-8V-50L-5-64" stroke="white" stroke-width="3" opacity=".8" fill="none"/>
+${repeat(3,j=>`<path d="M-17 ${-8-j*5}q17 5 34 0" fill="none" stroke="#508f90" opacity=".5"/>`)}
+<path d="M-18-48Q0-44 18-48V-24Q0-20-18-24Z" fill="${green}"/><path d="M0-42q-11 13 0 13t0-13" fill="white"/>
+${i<0?tube(-10,-83,20,9,green):''}</g>`}
+const points=Array.from({length:n},(_,i)=>{let a=i*2*Math.PI/n;return [350+177*Math.sin(a),298-70*Math.cos(a),i]}).sort((a,b)=>a[1]-b[1]);
+return `<svg viewBox="${focus===2?'192 320 360 245':focus===1?'70 96 550 414':'0 0 700 545'}" role="img" aria-label="Rotary water filling table with infeed conveyor, nozzle and geared drive"><defs>
+${grad('s','536766 98aeac e9f2f2 ffffff c4d4d4 788e90 405957')+grad('d','081e21 325053 10282c 54706e 142e30 061b1f')+grad('g','014534 008762 37ba86 087954 004132')+grad('b','93bbb9 ffffff c4efed e3f6f8 70a3a7')}
+<filter id="${id}blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="13"/></filter></defs>
+<ellipse cx="349" cy="465" rx="259" ry="43" fill="#18443b" opacity=".19" filter="${paint('blur')}"/>
+${[145,509,623].map(x=>tube(x,305,24,135)+tube(x-5,431,34,12,dark)).join('')}
+${tube(303,304,93,149,dark)}${tube(323,122,54,204)}
+<path d="M30 261H663V317H30Z" fill="${steel}"/><path d="M30 261l60-49h590l-17 49Z" fill="#269775"/>
+${repeat(41,j=>`<path d="M${32+j*15} 260l${55-j*.9}-47" stroke="#003930" opacity=".42"/>`)}
+${tube(30,267,630,8,dark)}${repeat(15,j=>`<circle cx="${51+j*42}" cy="298" r="4" fill="#344d50"/>`)}
+${[84,139,563,618].map(x=>bottle(x,241,-1,.88)).join('')}
+<path d="M125 298v32a225 93 0 0 0 450 0v-32" fill="${dark}"/>
+<path d="M125 298v19a225 93 0 0 0 450 0v-19" fill="${steel}"/>
+<ellipse cx="350" cy="298" rx="225" ry="93" fill="#e0edeb" stroke="#94acab" stroke-width="3"/>
+<ellipse cx="350" cy="298" rx="177" ry="70" fill="none" stroke="#a8c5bf" stroke-width="38"/>
+${points.filter(p=>p[1]<298).map(p=>bottle(...p)).join('')}
+${tube(291,268,118,38,dark)}<ellipse cx="350" cy="269" rx="59" ry="22" fill="#79918e"/>${tube(333,95,34,182)}
+<path d="M350 125V88Q350 64 377 69L440 90" stroke="#16795b" stroke-width="10" fill="none"/>
+${tube(302,83,96,43,dark)}${tube(336,124,28,25)}${tube(344,147,12,11,dark)}
+${points.filter(p=>p[1]>=298).map(p=>bottle(...p)).join('')}
+<g transform="translate(350 455)">${tube(-60,-43,120,89,dark)}${tube(-51,-32,102,65,steel)}
+${tube(-119,-20,100,50,green)}${repeat(10,j=>tube(-112+8*j,-23,5,56,dark))}
+${tube(-129,-22,17,54,dark)}${tube(-32,-26,17,62,steel)}
+<circle r="37" fill="#708885" stroke="#eef7f5" stroke-width="3"/><circle r="26" fill="${dark}"/><circle r="14" fill="${steel}"/>
+${repeat(6,j=>`<circle transform="rotate(${j*60})" cy="31" r="3" fill="#122829"/>`)}</g></svg>`}
+const chapters=[
+['Welcome to Flowform.','How do we choose a motor for a filling line? Let’s follow one bottle from the conveyor to the filling station, then see how the design changes when we scale up.',0],
+['One bottle at a time.','The conveyor delivers a bottle. The table turns one position and stops. A single nozzle dispenses water while the table is still. Each cycle combines travel time and filling time.',1],
+['What changes with scale?','A heavier bottle takes more torque to accelerate. Move that bottle twice as far from the axis and its contribution to rotational inertia quadruples. The motor must change the table’s angular momentum on every start and stop.',2],
+['From a batch to a design.','I built this calculator to replace repeated hand calculations. Choose a batch and a bottle. The studio estimates the conveyor width, checks the drive and shows how long the run will take. Try changing just one input at a time.',0]];
+let page=0,reading=false,serial=0;
+function stopVoice(){serial++;window.speechSynthesis?.cancel()}
+function speak(){
+if(!reading)return;
+let ticket=serial, u=new SpeechSynthesisUtterance(chapters[page].slice(0,2).join(' '));
+u.lang='en-US';u.rate=.93;u.pitch=.9;
+let v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang)&&/David|Guy|Daniel|George|Ryan|Alex\b|James|Mark\b|Male\b/i.test(v.name)&&!/female/i.test(v.name));if(v)u.voice=v;
+u.onend=()=>{if(ticket===serial&&reading) show(page+1)};
+u.onerror=()=>{if(ticket===serial){reading=false;$('voice').textContent='Audio unavailable · use Next'}};
+speechSynthesis.speak(u)}
+function finish(){stopVoice();reading=false;$('voice').textContent='◖ Listen';$('intro').hidden=true;$('app').className='fade';window.scrollTo(0,0)}
+function show(i){
+if(i>=4)return finish();stopVoice();pause();page=Math.max(0,i);$('intro').hidden=false;$('app').className='';
+let [h,p,f]=chapters[page];put('headline',h);put('scriptText',p);put('chapter','0'+(page+1)+' / 04 &nbsp; · &nbsp; '+['Rotary filling systems','The process','Drive selection','Interactive design'][page]);
+put('art',machine('a',page===3?10:6,page===3?2:1,f));put('dots',repeat(4,j=>`<button aria-label="Step ${j+1}" class="${j===page?'on':''}" onclick="show(${j})"></button>`));
+$('back').disabled=!page;put('next',page===3?'Open studio →':page?'Next →':'Begin →');
+$('slide').className='';void $('slide').offsetHeight;$('slide').className='fade';speak()}
+$('next').onclick=()=>show(page+1);$('back').onclick=()=>show(page-1);
+$('voice').hidden=!window.speechSynthesis;
+$('voice').onclick=()=>{reading=!reading;stopVoice();put('voice',reading?'Ⅱ Stop narration':'◖ Listen');speak()};
+document.onkeydown=e=>{if($('intro').hidden)return;if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1);if(e.key==='Escape')finish()};
+const num=k=>Number($(k).value), fmt=(v,d=2)=>v.toFixed(d), row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';
+let frame,model;
+function pause(){cancelAnimationFrame(frame);frame=0;put('play','▶ Run cycle')}
+function calculate(){
+pause();let valid=$('form').checkValidity();$('play').disabled=!valid;
+if(!valid){put('err','Complete all fields within the allowed ranges.');for(let k of ['results','math','cost','parts','status','caption','drawing','geometry'])put(k,'');return}
+put('err','');
+const k=$('kind').selectedIndex,[V,D,m0]=[[330,60,.015],[500,66,.02],[1500,90,.036],[2000,108,.05]][k],
+B=num('batch'),n=num('slots')||[4,6,8,10,12].find(x=>x>=B)||12,
+pitch=D+num('gap'),r=pitch/(2000*Math.sin(Math.PI/n)),R=r+(D/2+15)/1000,
+m=V/1000+m0,J=num('plate')*R**2/2+n*m*r**2,
+t=num('time'),angle=2*Math.PI/n,alpha=4*angle/t**2,omega=2*angle/t,
+rpm=120/(n*t),sf=num('factor'),T=(J*alpha+num('drag'))*sf,
+ratings=[1,3,6,12,25],ix=$('drive').selectedIndex?$('drive').selectedIndex-1:ratings.findIndex(x=>x>=T),motor=ratings[ix],
+ok=motor>=T&&rpm<=60,fill=V/num('flow'),cycle=t+fill,
+width=[90,110,140,180].find(w=>w>=D+30),belt=k<2?'Smooth PU':'Flat-top modular',
+v=pitch/1000/cycle,load=Math.floor(1000/pitch)*m,
+force=.06*(load+2)*9.81,bt=sf*force*.03,brpm=v*60/(.06*Math.PI),
+seconds=B*cycle;
+model={n,t,fill,cycle,B,ok};$('play').disabled=!ok;
+put('results',`<div class="hero"><small>Required output torque</small><div class="big">${fmt(T)} <span style="font-size:18px;letter-spacing:0">N·m</span></div>Peak speed · ${fmt(rpm,1)} rpm</div>
+<div class="badge ${ok?'':'bad'}">${ok?'✓ Meets modeled demand':rpm>60?'Speed exceeds 60 rpm':'Insufficient torque'}${motor?'<br>'+motor+' N·m · '+fmt((motor/T-1)*100,0)+'% torque margin':' · outside range'}</div>
+<div class="data">${row('Table Ø',Math.ceil(R*2000)+' mm')+row('Belt',belt+' · '+width+' mm')+row('Feed speed',fmt(v*1000,1)+' mm/s')+row('Peak design power',fmt(T*omega)+' W')+row('Cycle',fmt(cycle)+' s')+row('Ideal rate',fmt(60/cycle,1)+' / min')+row('Batch time',fmt(seconds/60,2)+' min')+row('Water',fmt(B*V/1000,2)+' L')}</div>${ok?'':'<p>Timing is a target only. Increase index time or change drive.</p>'}`);
+put('geometry',`Bottle Ø ${D} mm, tare ${m0*1000} g. Water at 1 kg/L. Auto uses the smallest available table for the batch, capped at 12 stations. Adjust plate mass if the table changes.`);
+put('math',`<b>Table geometry</b><p>Pitch p = Ø + gap = ${pitch} mm. For ${n} positions, r = p / [2 sin(π/n)] = ${fmt(r,4)} m. Outer radius R adds half a bottle diameter and 15 mm.</p>
+<br><b>Fully loaded disk</b><p>J = MR²/2 + nmr² = ${fmt(J,5)} kg·m². Each bottle is a ${fmt(m,3)} kg point mass. Even partial batches use full occupancy for sizing.</p>
+<br><b>Symmetric acceleration and braking</b><p>θ = 2π/n. α = 4θ/t² = ${fmt(alpha)} rad/s². Peak ω = 2θ/t = ${fmt(omega)} rad/s. Shaft torque = ${sf} × (Jα + ${num('drag')}) = ${fmt(T,4)} N·m. Power bound = Tω. Ratings assume constant gearbox output torque up to 60 rpm. Gear losses are upstream. Verify rotor inertia separately.</p>
+<br><b>Level conveyor</b><p>Allow 15 mm per side. Choose smooth PU below 1 kg and modular above, as a design preference. Average speed = pitch / cycle. For a 1 m loaded span, 2 kg moving belt and assumed resistance coefficient 0.06, F = 0.06 × (${fmt(load)} + 2) × 9.81 = ${fmt(force)} N. With 30 mm drive radius, steady torque ≥ ${fmt(bt,3)} N·m including factor, at ${fmt(brpm,1)} rpm. Verify startup and chain dimensions with vendor.</p>
+<br><b>One nozzle</b><p>${V} mL / ${num('flow')} mL/s + ${t} s = ${fmt(cycle)} s. Multiply by ${B} bottles. Assumes synchronized transfers, no losses, priming, capping or downtime.</p>`);
+let items=[
+['Index gearmotor',motor?motor+' N·m · 24 V DC · 0–60 rpm':'Custom drive required',[48,75,112,165,258][ix]],
+['Rotary table',Math.ceil(2*R*1000)+' mm · '+n+' pockets + bearing',35+6*n+Math.ceil(R*100)],
+['Conveyor',belt+' · '+width+' mm wide · 1 m centers · guides + rollers',k<2?92:155],
+['Feed gearmotor','24 V DC · ≥ '+fmt(Math.ceil(bt*100)/100)+' N·m at '+fmt(brpm,1)+' rpm',55],
+['Water circuit','24 V pump · '+fmt(num('flow')*.06,1)+' L/min delivered · hose, valve, nozzle',55+Math.ceil(num('flow')*.09)],
+['Reservoir','20 L · '+Math.ceil(B*V/20000)+' tank load(s)',22],
+['Controller & feedback','PLC · 24 V · encoder + photoeye',145],
+['Operator display','4.3″ HMI · 24 V DC',85],
+['Push buttons','22 mm start / stop pair · 24 V circuit',12],
+['Motor controls','Two regulated drives · 24 V bus',95],
+['Transfer mechanism','Infeed gate and discharge guide',60],
+['Frame & guarding','Aluminum profiles + clear panels',120],
+['Electrical cabinet','24 V supply, isolation, protection, safety relay, emergency stop and wiring',185]];
+put('cost',(motor?'$':'Partial $')+items.reduce((s,a)=>s+(a[2]||0),0).toLocaleString('en-US'));
+put('parts',items.map(([name,s,c])=>row('<strong>'+name+'</strong><p>'+s+'</p>',c?'$'+c:'TBD')).join(''));
+put('caption',n+' stations · '+V+' mL');put('drawing',machine('d',n,k));put('status',ok?'Ready · schematic view, one bottle per index':'Simulation paused · revise the table drive');
+$('drawing').querySelectorAll('[data-liquid]').forEach(el=>el.setAttribute('height',0))
+}
+$('play').onclick=()=>{
+if(frame){pause();calculate();return}
+let {cycle,t,fill,n,B}=model,start=performance.now();put('play','■ Stop');
+let levels=[...$('drawing').querySelectorAll('[data-liquid]')];
+function step(now){
+let elapsed=(now-start)/1000,j=Math.min(B-1,Math.floor(elapsed/cycle)),s=elapsed-j*cycle,u=Math.min(1,s/t),a=(u<.5?2*u*u:1-2*(1-u)**2)*2*Math.PI/n;
+for(let el of levels){
+let i=+el.dataset.liquid,b=i*2*Math.PI/n,h=50*(i===0?Math.max(0,Math.min(1,(s-t)/fill)):i<=Math.min(j,n-1)?1:0);
+let g=el.parentNode;g.setAttribute('transform',g.getAttribute('transform').replace(/translate\(.*?\)/,'translate('+(350+177*Math.sin(b+a-2*Math.PI/n))+' '+(298-70*Math.cos(b+a-2*Math.PI/n))+')'));
+el.setAttribute('height',h);el.setAttribute('y',-1-h)}
+put('status',elapsed>=B*cycle?'Batch complete · '+B+' bottles':'Bottle '+(j+1)+' / '+B+' · '+(s<t?'Indexing':'Filling · '+Math.round((s-t)/fill*100)+'%'));
+if(elapsed>=B*cycle)pause();else frame=requestAnimationFrame(step)}
+frame=requestAnimationFrame(step)};
+$('form').oninput=calculate;$('form').onreset=()=>setTimeout(calculate);
+$('form').onsubmit=e=>e.preventDefault();
+if(new URLSearchParams(location.search).has("lab")){
+document.documentElement.style.visibility="hidden";
+window.addEventListener('load',()=>{
+const original=$('legacy').textContent.replaceAll('<\\/script>', '</'+'script>');
+document.open();document.write(original);document.close()
+})
+}else{calculate();show(0)}
+</script><script id="legacy" type="text/plain"><!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Machinery Lab | Rotary Filling</title>
 <style>
@@ -219,7 +393,7 @@
   </div>
 </section>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}<\/script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -598,7 +772,7 @@ buildBoard();
 loadCAD();
 
 drawParts();renderWires();updateUI();setMode('view');requestAnimationFrame(()=>{fitAll();requestAnimationFrame(frame)});
-</script>
+<\/script>
 
 <script type="module">
 import { calculateMechanicalDesign } from './process.mjs';
@@ -751,5 +925,5 @@ calc$('calcReset').addEventListener('click',()=>{
   applyPreset('can330');
 });
 renderCalculations();
-</script>
-</body></html>
+<\/script>
+</body></html></script></html>
