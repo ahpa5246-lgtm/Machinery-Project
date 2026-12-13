@@ -8,15 +8,15 @@ main{max-width:1800px;margin:auto;padding:2.4vw 3%}h1,h2,h3,p{margin:0}h1{font-s
 @media(max-width:850px){.grid,#slide{grid-template-columns:1fr}aside:last-child{grid-row:1}#slide h1{font-size:41px}#art{max-width:500px;margin:auto;width:100%}header,nav{flex-wrap:wrap;gap:6px}button,a{font-size:14px;padding:9px}footer{gap:14px}.dots button{width:24px}.brand{font-size:20px}#slide{padding-top:26px}.row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{header,button,#intro,footer{display:none!important}.grid{display:block}aside,article{break-inside:avoid}.hero,.hero small{color:black}.scene{max-width:450px;margin:auto}}
-.grid>*{min-width:0}#art svg{max-height:65vh}button:disabled{opacity:.54;cursor:default}.data .row{flex-wrap:wrap}.hero{overflow-wrap:anywhere}#cost{font-size:22px;color:var(--g)}@media(max-width:850px){#slide{flex-shrink:0}#intro footer{position:sticky;bottom:0;background:white}} 
-</style>
-<header><div class="brand"></div><nav><button onclick="show(0)"><img alt="" class="icon" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/presentation.svg">Replay introduction</button><a href="?lab" lang="ar">3D Lab · العربية ↗</a><button class="go" onclick="print()"><img alt="" class="icon" style="filter:invert(1)" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/printer.svg">Print report</button></nav></header>
+.grid>*{min-width:0}#art svg,#art img{max-height:65vh;width:100%;object-fit:contain;border-radius:24px}button:disabled{opacity:.54;cursor:default}.data .row{flex-wrap:wrap}.hero{overflow-wrap:anywhere}#cost{font-size:22px;color:var(--g)}@media(max-width:850px){#slide{flex-shrink:0}#intro footer{position:sticky;bottom:0;background:white}} 
+#viewport{width:100%;aspect-ratio:1.5}#viewport canvas{display:block;width:100%;height:100%}pre{overflow:auto;padding:16px;background:#102e29;color:#cdf4df;border-radius:12px;font-size:13px}#drawing svg{max-height:400px}</style>
+<header><div class="brand"></div><nav><button onclick="show(0)"><img alt="" class="icon" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/presentation.svg">Play presentation</button><button class="go" onclick="print()"><img alt="" class="icon" style="filter:invert(1)" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/printer.svg">Print report</button></nav></header>
 <main id="app"><small>Mechatronics &nbsp; / &nbsp; Design studio</small><h1>Rotary filling line</h1>
 <div class="grid">
 <aside><h2>Performance</h2><div id="results" aria-live="polite"></div><details><summary>Show calculations</summary><div id="math"></div></details>
 <details><summary>Engineering references</summary><a href="https://www.orientalmotor.com/motor-sizing/indexTable-sizing.html" target="_blank">Index table sizing ↗</a><a href="https://www.orientalmotor.com/motor-sizing/beltConveyor-sizing.html" target="_blank">Belt drive sizing ↗</a><a href="https://www.rexnord.com/contentitems/techlibrary/documents/fte5-083_a4_productsheet" target="_blank">Beverage transport ↗</a></details></aside>
-<article><div class="scene"><div class="row"><small id="caption"></small><button id="play">▶ Run cycle</button></div><div id="drawing"></div><div id="status" style="padding:0 20px 18px"></div></div>
-<div class="pad"><div class="row"><h2>Project equipment</h2><strong id="cost"></strong></div><p>Estimated parts budget · USD</p><div id="parts"></div>
+<article><div class="scene"><div class="row"><small id="caption"></small><button id="play">▶ Run cycle</button></div><div id="drawing"></div><div id="viewport" hidden></div><div id="status" style="padding:0 20px 18px"></div></div>
+<div class="pad"><details id="source"><summary>Simulation code</summary><p>Live JavaScript used to calculate the phase and drive the 3D scene.</p><pre><code id="code"></code></pre></details><div class="row"><h2>Project equipment</h2><strong id="cost"></strong></div><p>Estimated parts budget · USD</p><div id="parts"></div>
 <details><summary>Assembly tools & exclusions</summary>Multimeter, crimping tool, wire stripper, hex keys, calipers, graduated cylinder and tachometer. Tools, labor, freight and tax excluded. Prices are classroom allowances, not supplier quotes. Water only. Soda refers to bottle shape.</details></div></article>
 <aside><h2>Components</h2><form id="form">
 <label for="kind">Container</label><select id="kind"><option>Small PET · 330 mL</option><option selected>Water PET · 500 mL</option><option>Large PET · 1.5 L</option><option>Soda PET · 2 L</option></select>
@@ -31,7 +31,7 @@ main{max-width:1800px;margin:auto;padding:2.4vw 3%}h1,h2,h3,p{margin:0}h1{font-s
 <p id="geometry"></p></details>
 <button class="wide" type="reset">Reset example</button></form><p id="err" role="alert"></p></aside></div>
 <p>Preliminary sizing for a teaching prototype. Check measured drag, bottle stability, transfer timing, motor torque–speed curves, braking, thermal duty and guarding before fabrication.</p></main>
-<section id="intro"><header><div class="brand"></div><nav><button id="voice">◖ Listen</button><button onclick="finish()">Skip to studio ↗</button></nav></header>
+<section id="intro" hidden><header><div class="brand"></div><nav><button id="voice">◖ Listen</button><button onclick="finish()">Skip to studio ↗</button></nav></header>
 <div id="slide"><div><small id="chapter"></small><h1 id="headline"></h1><p id="scriptText"></p></div><div id="art"></div></div>
 <footer><div class="dots" id="dots"></div><nav><button id="back">← Back</button><button class="go" id="next"></button></nav></footer></section>
 <script>
@@ -95,7 +95,12 @@ function finish(){stopVoice();reading=false;$('voice').textContent='◖ Listen';
 function show(i){
 if(i>=4)return finish();stopVoice();pause();page=Math.max(0,i);$('app').inert=true;document.querySelector('body>header').inert=true;$('intro').hidden=false;$('app').className='';
 let [h,p,f]=chapters[page];put('headline',h);put('scriptText',p);put('chapter','0'+(page+1)+' / 04 &nbsp; · &nbsp; '+['Rotary filling systems','The process','Drive selection','Interactive design'][page]);
-put('art',machine('a',page===3?10:6,page===3?2:1,f));put('dots',repeat(4,j=>`<button aria-label="Step ${j+1}" class="${j===page?'on':''}" onclick="show(${j})"></button>`));
+if (preview && model) {
+  const image = new Image();
+  image.alt = '3D rendering of the filling machine';
+  image.src = preview.capture(f);
+  $('art').replaceChildren(image);
+} else put('art',machine('a',page===3?10:6,page===3?2:1,f));put('dots',repeat(4,j=>`<button aria-label="Step ${j+1}" class="${j===page?'on':''}" onclick="show(${j})"></button>`));
 $('back').disabled=!page;put('next',page===3?'Open studio →':page?'Next →':'Begin →');
 $('slide').className='';void $('slide').offsetHeight;$('slide').className='fade';speak()}
 $('next').onclick=()=>show(page+1);$('back').onclick=()=>show(page-1);
@@ -104,11 +109,12 @@ $('voice').onclick=()=>{reading=!reading;stopVoice();put('voice',reading?'Ⅱ St
 document.onkeydown=e=>{if($('intro').hidden)return;if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1);if(e.key==='Escape')finish()};
 const num=k=>Number($(k).value), fmt=(v,d=2)=>v.toFixed(d), row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';
 let frame,model;
+let preview;
 function pause(){cancelAnimationFrame(frame);frame=0;put('play','▶ Run cycle')}
 function calculate(){
 pause();let valid=$('form').checkValidity();$('play').disabled=!valid;
-if(!valid){put('err','Complete all fields within the allowed ranges.');for(let k of ['results','math','cost','parts','status','caption','drawing','geometry'])put(k,'');return}
-put('err','');
+if(!valid){model=null;$('viewport').style.visibility='hidden';put('err','Complete all fields within the allowed ranges.');for(let k of ['results','math','cost','parts','status','caption','drawing','geometry'])put(k,'');return}
+put('err','');$('viewport').style.visibility='';
 const k=$('kind').selectedIndex,[V,D,m0]=[[330,60,.015],[500,66,.02],[1500,90,.036],[2000,108,.05]][k],
 B=num('batch'),n=num('slots')||[4,6,8,10,12].find(x=>x>=B)||12,
 pitch=D+num('gap'),r=pitch/(2000*Math.sin(Math.PI/n)),R=r+(D/2+15)/1000,
@@ -121,7 +127,7 @@ width=[90,110,140,180].find(w=>w>=D+30),belt=k<2?'Smooth PU':'Flat-top modular',
 v=pitch/1000/cycle,load=Math.floor(1000/pitch)*m,
 force=.06*(load+2)*9.81,bt=sf*force*.03,brpm=v*60/(.06*Math.PI),
 seconds=B*cycle;
-model={n,t,fill,cycle,B,ok};$('play').disabled=!ok;
+model={n,t,fill,cycle,B,ok,k};$('play').disabled=!ok;
 put('results',`<div class="hero"><small>Required output torque</small><div class="big">${fmt(T)} <span style="font-size:18px;letter-spacing:0">N·m</span></div>Peak speed · ${fmt(rpm,1)} rpm</div>
 <div class="badge ${ok?'':'bad'}">${ok?'✓ Meets modeled demand':rpm>60?'Speed exceeds 60 rpm':'Insufficient torque'}${motor?'<br>'+motor+' N·m · '+fmt((motor/T-1)*100,0)+'% torque margin':' · outside range'}</div>
 <div class="data">${row('Table Ø',Math.ceil(R*2000)+' mm')+row('Belt',belt+' · '+width+' mm')+row('Feed speed',fmt(v*1000,1)+' mm/s')+row('Peak design power',fmt(T*omega)+' W')+row('Cycle',fmt(cycle)+' s')+row('Ideal rate',fmt(60/cycle,1)+' / min')+row('Batch time',fmt(seconds/60,2)+' min')+row('Water',fmt(B*V/1000,2)+' L')}</div>${ok?'':'<p>Timing is a target only. Increase index time or change drive.</p>'}`);
@@ -147,15 +153,19 @@ let items=[
 ['Electrical cabinet','24 V supply, isolation, protection, safety relay, emergency stop and wiring',185]];
 put('cost',(motor?'$':'Partial $')+items.reduce((s,a)=>s+(a[2]||0),0).toLocaleString('en-US'));
 put('parts',items.map(([name,s,c])=>row('<strong>'+name+'</strong><p>'+s+'</p>',c?'$'+c:'TBD')).join(''));
-put('caption',n+' stations · '+V+' mL');put('drawing',machine('d',n,k));put('status',ok?'Ready · schematic view, one bottle per index':'Simulation paused · revise the table drive');
-$('drawing').querySelectorAll('[data-liquid]').forEach(el=>el.setAttribute('height',0))
+put('caption',n+' stations · '+V+' mL');put('drawing',machine('d',n,k));put('status',ok?'Ready · one bottle per index':'Simulation paused · revise the table drive');
+$('drawing').querySelectorAll('[data-liquid]').forEach(el=>el.setAttribute('height',0));
+if(preview) preview.rebuild(model);
 }
 $('play').onclick=()=>{
 if(frame){pause();calculate();return}
 let {cycle,t,fill,n,B}=model,start=performance.now();put('play','■ Stop');
 let levels=[...$('drawing').querySelectorAll('[data-liquid]')];
 function step(now){
-let elapsed=(now-start)/1000,j=Math.min(B-1,Math.floor(elapsed/cycle)),s=elapsed-j*cycle,u=Math.min(1,s/t),a=(u<.5?2*u*u:1-2*(1-u)**2)*2*Math.PI/n;
+const elapsed = (now-start)/1000;
+const state = getCycleState(model, elapsed);
+const { index:j, seconds:s, angle:a } = state;
+if (preview) drawSimulation(preview, state);
 $('djet').setAttribute('opacity',s>=t&&elapsed<B*cycle?1:0);
 for(let el of levels){
 let i=+el.dataset.liquid,b=i*2*Math.PI/n,h=50*(i===0?Math.max(0,Math.min(1,(s-t)/fill)):i<=Math.min(j,n-1)?1:0);
@@ -166,765 +176,147 @@ if(elapsed>=B*cycle)pause();else frame=requestAnimationFrame(step)}
 frame=requestAnimationFrame(step)};
 $('form').oninput=calculate;$('form').onreset=()=>setTimeout(calculate);
 $('form').onsubmit=e=>e.preventDefault();
-if(new URLSearchParams(location.search).has("lab")){
-document.documentElement.style.visibility="hidden";
-window.addEventListener('load',()=>{
-const original=$('legacy').textContent.replaceAll('<\\/script>', '</'+'script>');
-document.open();document.write(original);document.close()
-})
-}else{calculate();show(0)}
-</script><script id="legacy" type="text/plain"><!doctype html>
-<html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Machinery Lab | Rotary Filling</title>
-<style>
-:root{color-scheme:dark;--bg:#0e1825;--panel:#162437;--line:#30465c;--muted:#9cb0c4;--accent:#4ed8c5;--text:#eaf2fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial,sans-serif}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:15px 20px;border-bottom:1px solid var(--line)}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 10px}small,.muted{color:var(--muted)}button,select,input{font:inherit;color:inherit;background:#20354a;border:1px solid #3b546c;border-radius:7px;padding:8px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button.active,.primary{background:#0b726c;border-color:#48cfbf}.danger{background:#802f3a;border-color:#df6972}.layout{display:grid;grid-template-columns:280px minmax(350px,1fr) 310px;min-height:calc(100vh - 77px);direction:ltr}.panel{padding:13px;direction:rtl;background:var(--panel);overflow:auto;max-height:calc(100vh - 77px)}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.main{min-height:620px;position:relative;display:flex;flex-direction:column;background:#101c2b}.view{position:relative;flex:1;min-height:450px}canvas{display:block;width:100%;height:100%;touch-action:none}.toolbar{padding:9px;display:flex;flex-wrap:wrap;gap:7px;direction:rtl;border-bottom:1px solid var(--line)}.overlay{position:absolute;top:14px;left:14px;pointer-events:none;background:#122137dd;padding:8px 11px;border:1px solid #334a62;border-radius:8px;max-width:75%;direction:rtl}.status{padding:10px;direction:rtl;border-top:1px solid var(--line);min-height:42px}.part{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:right;margin:4px 0;font-size:12px}.part.selected{border-color:#4ed8c5;background:#173e47}.tag{color:#7ce4ce;white-space:nowrap}.off{color:#f3a779}.section{border-bottom:1px solid var(--line);padding:12px 0}.section:first-child{padding-top:0}.buttons{display:flex;flex-wrap:wrap;gap:6px}.field{display:grid;gap:5px;margin:8px 0}.field input,.field select{width:100%}.metric{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric div{padding:8px;background:#101e2d;border:1px solid #2d4154;border-radius:7px}.metric b{display:block;font-size:19px;direction:ltr;text-align:right}.wire{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;direction:ltr;margin:4px 0;overflow-wrap:anywhere}.wire button{padding:3px 7px}.good{color:#79e0aa}.bad{color:#ffab88}.bottle{display:grid;grid-template-columns:24px 1fr 65px;gap:6px;align-items:center;margin:7px 0;direction:ltr}.bar{height:7px;border-radius:4px;background:#293c50;overflow:hidden}.bar i{display:block;height:100%;background:#4bc4ed}.note{font-size:11px;line-height:1.65;color:var(--muted)}#parts{max-height:47vh;overflow:auto}#wires{max-height:170px;overflow:auto}.hint{font-size:12px;line-height:1.65}.switches{display:flex;gap:6px;flex-wrap:wrap}.switches label{background:#20354a;padding:4px 6px;border-radius:4px}#ref{max-height:180px;overflow:auto;font-size:11px;direction:ltr}details{margin:8px 0}summary{cursor:pointer}#error{color:#ffa59a;display:none;padding:10px} @media(max-width:1050px){.layout{grid-template-columns:220px minmax(300px,1fr)}.right{grid-column:1/-1;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.right .section{border:0}}@media(max-width:650px){.layout{display:flex;flex-direction:column}.panel{max-height:none}.main{order:-1;min-height:520px}.right{display:block}#parts{max-height:280px}header{padding:12px}}
- .part{display:grid;grid-template-columns:1fr auto}.part small{grid-column:1/-1;text-align:right;line-height:1.4;white-space:normal}.asset-status{font-size:10px;color:#8dcdbf}.port-label{position:absolute;pointer-events:none;background:#091827ec;color:#eaf5ff;border:1px solid #5a778c;padding:2px 5px;border-radius:3px;font:11px monospace;z-index:3;white-space:nowrap;display:none}.editor{display:none;padding:12px;background:#142335;border-top:1px solid #40556d;direction:rtl}.editor.open{display:block}.editor textarea{width:100%;min-height:260px;resize:vertical;background:#0b1421;border:1px solid #435970;border-radius:6px;color:#d4e9fd;font:13px/1.55 monospace;padding:12px;direction:ltr;tab-size:2}.editor pre{background:#080f19;border:1px solid #34475a;color:#a4e5c1;white-space:pre-wrap;max-height:150px;overflow:auto;padding:8px;direction:ltr}.editor .buttons{margin:7px 0}.source-link{color:#81dcca;font-size:11px}  
-:root{--bg:#edf1f5;--panel:#fff;--line:#d9e1e9;--muted:#5e6e80;--text:#1d2b3b;--accent:#007d91;color-scheme:light}body{font-family:system-ui,Arial,sans-serif}header{background:#fff;padding:11px 18px;min-height:64px}header h1{font-size:19px}button,select,input{background:#fff;color:#25374a;border:1px solid #cdd8e3}button:hover{background:#e6f3f5;border-color:#238e9d}button.active,.primary{background:#087c90;color:white;border-color:#087c90}.danger{background:#bc3945;color:white;border-color:#a9303c}.layout{grid-template-columns:254px minmax(0,1fr) 290px;height:calc(100dvh - 65px);min-height:0}.panel{max-height:none;min-height:0;padding:12px}.left,.right{border-color:var(--line)}.main{min-height:0;overflow:hidden;background:#dce5ed}.view{min-height:0;flex:1;overflow:hidden}.view canvas{position:absolute;inset:0;width:100%;height:100%;outline:0}.toolbar{background:#f8fafc;align-items:center;gap:5px;padding:8px;flex-shrink:0}.toolbar button{font-size:12px;padding:7px 9px}.overlay{background:#fffffff2;color:#31465a;border-color:#c8d5e1;font-size:11px;max-width:72%;top:10px;left:10px;box-shadow:0 2px 12px #223a4915}.status{background:#fff;color:#31465a;font-size:12px;flex-shrink:0}.part{background:#f8fafc;border-color:#e0e6ec;margin:4px 0;padding:8px;grid-template-columns:minmax(0,1fr) auto}.part.selected{background:#e2f2f4;border-color:#1494a4}.part small{color:#637388;font-size:10px}.part .asset-status{display:none}.tag{color:#168259}.off{color:#a96119}.note{color:#65768a}.metric div{background:#f4f7fa;border-color:#dce5ed}.bar{background:#e0e8ef}.good{color:#167a52}.bad{color:#b23e35}.switches label{background:#f0f4f8;color:#31465a}.source-link{color:#007c91}.editor{position:absolute;bottom:44px;left:12px;right:12px;z-index:10;max-height:76%;overflow:auto;background:#172638;color:#e6eff7;border:1px solid #607b90;border-radius:10px;box-shadow:0 16px 50px #24364666}.editor .note{color:#c4d4e2}.editor textarea{min-height:170px;height:27vh}.editor .buttons{position:sticky;bottom:0}.editor pre{max-height:85px}.editor h2{color:#fff}.editor button{background:#28435a;color:#fff;border-color:#526e82}#parts{max-height:43vh}.camera-pad{position:absolute;right:12px;bottom:13px;display:flex;gap:5px;flex-wrap:wrap;max-width:95%;z-index:4;direction:ltr}.camera-pad button{background:#fffffff1;box-shadow:0 2px 8px #2b415b20;min-width:35px;padding:8px;font-size:12px}.part-badge{position:absolute;pointer-events:none;padding:4px 8px;background:#fff;color:#143a4c;border:1px solid #7aa3b1;border-radius:4px;font-size:11px;z-index:4;display:none}.catalog-tools{display:flex;gap:5px;align-items:center}.catalog-tools select{width:100%;font-size:12px}.panel h2{color:#25394e}.view .overlay{pointer-events:none}.wire{color:#34485c}.wire.bad{color:#ad3434}.wire.good{color:#157953}.camera-pad button:focus-visible,button:focus-visible{outline:2px solid #168fa5;outline-offset:2px}
-@media(max-width:1100px){.layout{grid-template-columns:220px minmax(0,1fr) 245px;height:calc(100dvh - 65px)}.right{grid-column:auto;display:block;overflow:auto}.toolbar button{padding:6px;font-size:11px}}
-@media(max-width:850px){.layout{display:flex;flex-direction:column;height:auto}.main{order:-1;height:70dvh;min-height:440px}.panel{max-height:none;overflow:visible}.right{display:block}.left #parts{max-height:280px}.editor{max-height:75%}}
- #quickRun{font-weight:700;background:#087b61;border-color:#087b61;color:#fff;padding:9px 13px;box-shadow:0 2px 5px #0b6f5126}#quickRun:disabled{opacity:.55}.toolbar #quickRun{order:-2}.run-strip{position:absolute;top:10px;right:10px;background:#fff;border:1px solid #c8d8e2;border-radius:7px;padding:7px 10px;font:11px system-ui;z-index:3;max-width:48%;pointer-events:none;color:#245163} .run-strip b{color:#13754d}  
-.wiring-workbench{display:none;position:absolute;inset:0;z-index:6;background:#f2f6fa;direction:ltr;flex-direction:column;min-width:0;min-height:0}.wiring-workbench.open{display:flex}.wiring-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;background:white;border-bottom:1px solid #cdd8e3;direction:rtl}.wiring-bar button{font-size:11px;padding:6px 8px}.wiring-bar select{padding:5px;font-size:11px;max-width:170px}.wiring-hint{padding:7px 10px;border-bottom:1px solid #cdd8e3;background:#eaf4fa;color:#233f55;font-size:12px;direction:rtl;min-height:34px}.wiring-scroll{flex:1;overflow:auto;min-height:0;position:relative;overscroll-behavior:contain;background-color:#f2f6fa;background-image:radial-gradient(#b9cad9 1px,transparent 1px);background-size:16px 16px}.wiring-scroll svg{display:block;overflow:visible;touch-action:pan-x pan-y;user-select:none}.wiring-scroll svg text{font-family:system-ui,Arial,sans-serif}.wire-hit{cursor:pointer;stroke:transparent;stroke-width:15;fill:none}.wire-hit:hover+.wire-visible{stroke-width:5}.wire-visible{pointer-events:none;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.wire-pin{cursor:crosshair;outline:0}.wire-pin .pin-core{stroke:#fff;stroke-width:2;transition:r .08s}.wire-pin:hover .pin-core,.wire-pin:focus .pin-core{r:9;stroke:#164c68;stroke-width:2.5}.wire-pin.chosen .pin-core{r:9;stroke:#087d91;stroke-width:3}.wire-pin.suggested .pin-core{stroke:#239c62;stroke-width:3}.wire-pin text{pointer-events:none;font-size:12px;fill:#253b50;font-weight:600}.wire-pin:hover text{fill:#00778b}.wiring-card-title{font-size:13px;font-weight:700;fill:#243e53}.wiring-card-sub{font-size:10px;fill:#60788c}.wire-route-selected{stroke-width:5.5!important;filter:drop-shadow(0 0 2px #ffffff)}.wire-preview3d{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}.wire-edit-alert{color:#a23b2f!important;background:#fff2e8!important}.wire-help{font-size:11px;color:#526b7d}.wire-actions{display:flex;gap:5px;flex-wrap:wrap}#wire2dToggle.active{background:#087c90;color:white}
-@media(max-width:850px){.wiring-bar button{font-size:10px}.wiring-hint{font-size:11px}}
- .main.wire-expanded{position:fixed;inset:0;width:100%;height:100dvh;z-index:100;min-height:0;background:#e8eff4}.main.wire-expanded .view{flex:1;min-height:0}.wire-pin .pin-target{fill:transparent;pointer-events:all}.wire-pin:hover .pin-target,.wire-pin:focus .pin-target{fill:#dbeef6;fill-opacity:.8}.wire-pin.chosen .pin-target{fill:#ccedf0;fill-opacity:.9}.wire-pin.suggested .pin-target{fill:#e2f6e9;fill-opacity:.65}.wire-pin text{font-size:13px}.wiring-bar #wexpand{font-weight:700}.wiring-bar #wedit{background:#eaf4fa}.wire-filter-active{background:#087c90!important;color:white!important}
-/* Engineering calculator tab */
-.layout:not(.app-hidden){height:calc(100dvh - 108px)}
-.layout:not(.app-hidden) .panel{max-height:calc(100dvh - 108px)}
-@media(max-width:850px){.layout:not(.app-hidden){height:auto}.layout:not(.app-hidden) .panel{max-height:none}}
-.app-tabs{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#f8fafc;border-bottom:1px solid var(--line)}
-.app-tabs button{border-radius:20px;padding:8px 15px;font-weight:650;font-size:12px}
-.app-tabs .active{background:#087c90;color:#fff;border-color:#087c90}
-.app-tabs-note{margin-inline-start:auto;color:#65768a;font-size:11px}
-#machineLayout.app-hidden{display:none!important}
-.calc-page{display:none;min-height:calc(100dvh - 112px);padding:18px;background:#edf2f6;overflow:auto}
-.calc-page.open{display:block}
-.calc-shell{max-width:1320px;margin:0 auto}
-.calc-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 16px}
-.calc-heading h2{font-size:22px;margin:0 0 5px;color:#1e3448}
-.calc-heading p{margin:0;color:#617487;line-height:1.7;font-size:12px;max-width:850px}
-.calc-chip{white-space:nowrap;background:#e2f3f4;color:#087c90;border:1px solid #b9dfe2;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:700}
-.calc-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px;align-items:start}
-.calc-card{background:#fff;border:1px solid #d8e2ea;border-radius:12px;padding:15px;box-shadow:0 2px 8px #263b4d08;min-width:0}
-.calc-card h3{margin:0 0 12px;font-size:14px;color:#243c50}
-.calc-card .subhead{font-size:11px;color:#708195;margin:-5px 0 12px;line-height:1.6}
-.calc-input-card{grid-column:span 7}
-.calc-drive-card{grid-column:span 5}
-.calc-result-card{grid-column:span 12}
-.calc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
-.calc-field{display:grid;gap:5px;min-width:0;color:#51667a;font-size:11px}
-.calc-field input,.calc-field select{width:100%;min-width:0;background:#fbfdff;color:#20364a;border:1px solid #ccd9e3;border-radius:7px;padding:9px;font-size:13px}
-.calc-field input:focus,.calc-field select:focus{outline:2px solid #b6e2e5;border-color:#14899a}
-.calc-field small{color:#8493a2;font-size:10px;line-height:1.4}
-.calc-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;background:#f3f7fa;border-radius:8px;color:#4c6175;font-size:11px}
-.calc-inline b{direction:ltr;color:#087c90}
-.calc-mode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.calc-mode-row .calc-field{min-width:210px;max-width:310px;flex:1}
-.calc-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.calc-metric{padding:12px;background:#f6f9fb;border:1px solid #e0e8ee;border-radius:9px;min-width:0}
-.calc-metric small{display:block;color:#687d90;font-size:10px;line-height:1.5}
-.calc-metric strong{display:block;color:#1d3b50;font-size:20px;direction:ltr;text-align:right;margin:5px 0 2px;overflow-wrap:anywhere}
-.calc-metric span{display:block;color:#6b7d8e;font-size:10px;line-height:1.5}
-.calc-metric.emphasis{background:#eaf5f6;border-color:#c9e5e7}
-.calc-metric.emphasis strong{color:#087c90}
-.calc-recommendations{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.calc-recommendation{padding:11px;border:1px solid #dce6ec;border-radius:9px}
-.calc-recommendation small{display:block;color:#718396;font-size:10px;margin-bottom:5px}
-.calc-recommendation b{color:#203b50;font-size:13px;line-height:1.6}
-.calc-bottom{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.calc-formula{background:#f6f9fb;border:1px solid #e0e8ee;border-radius:8px;padding:10px;margin:7px 0;color:#41586d;font-size:11px;line-height:1.8}
-.calc-formula code{direction:ltr;display:block;text-align:left;white-space:normal;color:#126d7d;font-size:12px;margin-top:3px}
-.calc-warnings{margin:8px 0 0;padding:0 18px 0 0;color:#755b34;font-size:11px;line-height:1.8}
-.calc-warnings li{margin:3px 0}
-.calc-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
-.calc-footer p{margin:0;color:#718092;font-size:10px;line-height:1.7;max-width:950px}
-.calc-reset{background:#fff!important;color:#3d586d!important;border-color:#cbd9e3!important}
-@media(max-width:1000px){.calc-input-card,.calc-drive-card{grid-column:span 12}.calc-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.calc-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.app-tabs{padding:7px;flex-wrap:wrap}.app-tabs button{flex:1;padding:8px 6px}.app-tabs-note{display:none}.calc-page{padding:10px}.calc-heading{display:block}.calc-chip{display:inline-block;margin-top:9px}.calc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-results{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-bottom,.calc-recommendations{grid-template-columns:1fr}.calc-metric strong{font-size:17px}}
-
-#wireLearn{border-color:#628a94;font-weight:750} #wireLearn.active{background:#126a76;color:white;border-color:#126a76}
-.wiring-workbench .socket-rim,.wiring-workbench .socket-hole{display:none}
-.learn-wiring .pin-core,.learn-wiring #wfilter,.learn-wiring #wcolor{display:none}
-.learn-wiring .socket-rim,.learn-wiring .socket-hole{display:inline}
-.learn-wiring .socket-rim{stroke:#475c6b;stroke-width:1.35}
-.learn-wiring .socket-hole{fill:#152734;stroke:#7793a4;stroke-width:1;cursor:crosshair}
-.learn-wiring .wire-pin:hover .socket-rim,.learn-wiring .wire-pin:focus .socket-rim{stroke:#13556d;stroke-width:3}
-.learn-wiring .wire-pin.chosen .socket-rim{stroke:#057c8a;stroke-width:4}
-.learn-wiring .wire-pin.suggested .socket-rim{stroke:#16834b;stroke-width:3}
-.learn-wiring .wire-pin.chosen .socket-hole{fill:#08636a;stroke:#d8fbff}
-.learn-wiring .wire-visible{stroke-width:4}
-</style></head><body>
-<header><div><h1>مختبر الميكاترونكس | Machinery Lab</h1><small>Automatic rotary filling machine · Interactive digital twin</small></div><div class="muted">3D ASSEMBLY / WIRING / PROCESS</div></header>
-
-<nav class="app-tabs" aria-label="أقسام المشروع">
-  <button id="tabMachine" class="active" type="button">المحاكاة ثلاثية الأبعاد</button>
-  <button id="tabCalculator" type="button">الحسابات الهندسية</button>
-  <span class="app-tabs-note">مختبر تصميم آلة التعبئة</span>
-</nav>
-<div id="error"></div>
-<div id="machineLayout" class="layout">
-<aside class="panel left"><div class="section"><h2>المكونات الميكانيكية والإلكترونية</h2><input id="search" placeholder="بحث باسم القطعة..." style="width:100%"><div class="catalog-tools" style="margin-top:6px"><select id="category"><option value="all">جميع المكونات</option><option value="mechanical">ميكانيكية</option><option value="fluid">منظومة المياه</option><option value="electric">إلكترونية</option><option value="bottles">الزجاجات</option></select><button id="onlyLoose" title="عرض القطع المفصولة فقط">مفصولة</button></div><p id="assemblyCount" class="muted"></p><p id="assetProgress" class="note">تحميل نماذج FreeCAD...</p><div id="parts"></div></div>
-<div class="section"><h2 id="selectedName">اختاري قطعة</h2><p id="selectedInfo" class="hint">اضغطي على مجسم أو اختاريه من القائمة.</p><div class="buttons"><button id="detach">فصل</button><button id="attach">تركيب</button><button id="focus">تركيز الكاميرا</button></div><p class="note">في وضع التركيب: اسحبي القطعة في المشهد، ثم قرّبيها إلى موضعها الصحيح لتثبت. يمكن استخدام أزرار الفصل والتركيب أيضًا.</p></div>
-<div class="section"><h2>حالة الزجاجات</h2><div class="switches" id="presence"></div><p class="note">إلغاء الزجاجة يختبر حساس الوجود. أعيدي ضبط الدورة قبل تغيير المكونات.</p></div></aside>
-<main class="main"><div class="toolbar"><button id="quickRun" class="primary" title="إعادة ضبط وتركيب جميع القطع وتوصيلها وتشغيل الكود الحالي">▶ تركيب وتوصيل وتشغيل</button><button class="active" id="assemblyMode">تركيب</button><button id="wireMode" title="لوحة توصيل تفاعلية بأطراف كبيرة وواضحة">توصيل الأسلاك</button><button id="wireLearn" type="button" aria-pressed="false" aria-controls="wsvg" title="وصّلي سلكًا بالنقر على فتحتين">تعليم الربط</button><button id="viewMode">استعراض</button><button id="explode">تفكيك الكل</button><button id="assemble">تركيب الكل</button><button id="home">الكاميرا الأصلية</button><button id="showWires">إظهار الأسلاك</button><button id="codeMode">Arduino IDE</button><button id="cadToggle" title="التبديل بين المجسمات الملونة ونماذج STL الأصلية">CAD الأصلي</button><button id="fullView" title="تكبير مساحة العرض">⛶</button></div><div class="view" id="view"><div class="overlay" id="hint">اسحبي قطعة أو اختاريها. لتدوير الكاميرا اسحبي الخلفية.</div><div class="run-strip" id="quickStatus">جاهز للتجميع والتشغيل</div><div class="camera-pad"><button id="isoCam">ISO</button><button id="topCam">TOP</button><button id="frontCam">FRONT</button><button id="sideCam">SIDE</button><button id="zoomIn">＋</button><button id="zoomOut">−</button><button id="fitCam">FIT</button></div></div><div id="editor" class="editor"><h2>محرر Arduino — تحكم برمجي بالمحاكاة</h2><p class="note">مفسر تعليمي لجزء من صياغة Arduino C++، وليس مترجم AVR. يدعم setup/loop و pinMode و digitalWrite و delay و delayMicroseconds و for و if(digitalRead(...) == HIGH/LOW) و Serial.println و Servo.attach/write (تمثيل زاوية). ينفذ الكود على نموذج المنافذ والحركة، دون تشغيل الدورة الآلية خلفه.</p><textarea id="sketch" spellcheck="false" aria-label="Arduino sketch"></textarea><div class="buttons"><button id="compile" class="primary">تحقق من الكود</button><button id="runCode" class="primary">تشغيل الكود</button><button id="stopCode">إيقاف الكود</button><button id="exampleCode">مثال التعبئة</button></div><pre id="serial">Serial monitor ready.</pre></div><div id="message" class="status" role="status">اختاري المكونات ثم وصّلي الدائرة.</div></main>
-<aside class="panel right"><div class="section"><h2>التوصيلات الكهربائية</h2><div class="field"><label>الطرف الأول</label><select id="portA"></select></div><div class="field"><label>الطرف الثاني</label><select id="portB"></select></div><div class="buttons"><button id="connect" class="primary">توصيل السلك</button><button id="auto">توصيل نموذجي</button><button id="clear">فصل الأسلاك</button></div><div class="wire-actions"><button id="wire2dToggle">لوحة التوصيل 2D</button><button id="wire3dToggle">توصيل 3D</button><button id="unlockWire">تهيئة للتعديل</button></div><p id="wireCount"></p><div id="wires"></div><details><summary>مخطط الأطراف المرجعي</summary><div id="ref"></div></details><p class="note">اختاري أطراف المجسمات الملونة أو القوائم. التحقق يعتمد على مخطط مرجعي محدد وليس حلًا كهربائيًا عامًا.</p></div>
-<div class="section"><h2>اختبار دورة التعبئة</h2><div class="field"><label>حجم التعبئة (mL)</label><input id="target" type="number" min="50" max="500" value="500"></div><div class="field"><label>تدفق المضخة الاسمي (mL/s)</label><input id="rate" type="number" min="5" max="100" value="50"></div><div class="field"><label>ماء الخزان الابتدائي (mL)</label><input id="tank" type="number" min="0" max="5000" value="5000"></div><div class="field"><label>سرعة المحاكاة</label><select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select></div><div class="buttons"><button id="start" class="primary">START</button><button id="stop">STOP</button><button id="estop" class="danger">E-STOP</button><button id="reset">RESET</button></div><p id="runState"></p><div class="metric"><div>ماء الخزان <b id="tankRead">5000</b></div><div>تدفق mL/s <b id="flowRead">0</b></div><div>زاوية المنصة <b id="angleRead">0°</b></div><div>مغطاة / 6 <b id="countRead">0</b></div></div><div id="bottleRead"></div><p class="note">الوزن المقدر = حجم الماء × 1 g/mL. القيم من النموذج الرياضي، وليست قراءات أجهزة حقيقية. التغطية نموذج مبسط.</p></div></aside></div>
-
-<section id="calculatorPage" class="calc-page" aria-hidden="true">
-  <div class="calc-shell">
-    <div class="calc-heading">
-      <div>
-        <h2>الحسابات الهندسية لآلة التعبئة</h2>
-        <p>اختاري العبوة وأدخلي أبعادها الفعلية. ستتغير الحسابات تلقائيًا لتقدير مقاس المنصة أو خطوة السير، وطول السير الناقل، ونبضات المحرك، والعزم والسرعة.</p>
-      </div>
-      <span class="calc-chip">ENGINEERING SIZING · ESTIMATE</span>
-    </div>
-
-    <div class="calc-grid">
-      <section class="calc-card calc-input-card">
-        <h3>1. نوع العبوة وأبعادها</h3>
-        <p class="subhead">القيم الجاهزة تقريبية كبداية فقط؛ قيسي العبوة الحقيقية قبل اعتماد التصميم.</p>
-        <div class="calc-fields">
-          <label class="calc-field">نوع العبوة
-            <select id="containerPreset">
-              <option value="can330">علبة مشروب 330 mL</option>
-              <option value="can500">علبة طويلة 500 mL</option>
-              <option value="paperCup">كوب شاي ورقي</option>
-              <option value="teaCup">كوب شاي زجاجي/سيراميك</option>
-              <option value="custom">عبوة مخصصة</option>
-            </select>
-          </label>
-          <label class="calc-field">ارتفاع العبوة (mm)<input id="containerHeightMm" type="number" min="1" step="0.5" value="115"></label>
-          <label class="calc-field">قطر الفوهة/الأعلى (mm)<input id="topDiameterMm" type="number" min="1" step="0.5" value="66"></label>
-          <label class="calc-field">قطر القاعدة (mm)<input id="bottomDiameterMm" type="number" min="1" step="0.5" value="66"></label>
-          <label class="calc-field">وزن العبوة الفارغة (g)<input id="tareMassG" type="number" min="0" step="0.5" value="15"></label>
-          <label class="calc-field">حجم التعبئة (mL)<input id="fillVolumeMl" type="number" min="0" step="1" value="330"></label>
-          <label class="calc-field">كثافة السائل (g/mL)<input id="fluidDensityGml" type="number" min="0.1" step="0.01" value="1"></label>
-          <label class="calc-field">الخلوص بين العبوات (mm)<input id="gapMm" type="number" min="0" step="1" value="10"></label>
-          <label class="calc-field">خلوص جانبي للسير (mm)<input id="sideClearanceMm" type="number" min="0" step="1" value="20"></label>
-          <label class="calc-field">ارتفاع فوهة التعبئة فوق الحافة (mm)<input id="nozzleClearanceMm" type="number" min="0" step="1" value="15"></label>
-        </div>
-        <div class="calc-inline"><span>كتلة العبوة بعد التعبئة (تقديرية)</span><b id="containerMassRead">0.345 kg</b></div>
-      </section>
-
-      <section class="calc-card calc-drive-card">
-        <h3>2. طريقة حركة الآلة ونظام القيادة</h3>
-        <div class="calc-mode-row">
-          <label class="calc-field">نوع الحركة
-            <select id="machineMode">
-              <option value="rotary">منصة دوارة — مثل المحاكاة الحالية</option>
-              <option value="linear">سير ناقل خطي</option>
-            </select>
-          </label>
-        </div>
-        <div id="rotaryFields">
-          <p class="subhead">إعدادات المنصة الدوارة</p>
-          <div class="calc-fields">
-            <label class="calc-field">عدد مواقع العبوات<input id="positions" type="number" min="2" max="24" step="1" value="6"></label>
-            <label class="calc-field">وزن المنصة (kg)<input id="tableMassKg" type="number" min="0" step="0.1" value="3"></label>
-            <label class="calc-field">احتكاك المحور (N·m)<input id="frictionTorqueNm" type="number" min="0" step="0.01" value="0.15"></label>
-            <label class="calc-field">زمن الانتقال بين موقعين (s)<input id="indexTimeS" type="number" min="0.1" step="0.1" value="1"></label>
-            <label class="calc-field">هامش حافة المنصة (mm)<input id="edgeMarginMm" type="number" min="0" step="1" value="20"></label>
-          </div>
-        </div>
-        <div id="linearFields" hidden>
-          <p class="subhead">إعدادات السير الناقل الخطي</p>
-          <div class="calc-fields">
-            <label class="calc-field">عدد العبوات على السير<input id="containersOnLine" type="number" min="1" step="1" value="6"></label>
-            <label class="calc-field">كتلة السير المتحركة (kg)<input id="beltMassKg" type="number" min="0" step="0.1" value="1"></label>
-            <label class="calc-field">معامل مقاومة الحركة<input id="resistanceCoeff" type="number" min="0" max="1" step="0.01" value="0.05"></label>
-            <label class="calc-field">ميل السير (درجة)<input id="slopeDeg" type="number" min="-30" max="30" step="1" value="0"></label>
-            <label class="calc-field">سرعة السير (m/s)<input id="beltSpeedMps" type="number" min="0.001" step="0.01" value="0.1"></label>
-            <label class="calc-field">زمن التسارع (s)<input id="accelerationTimeS" type="number" min="0.05" step="0.05" value="0.5"></label>
-          </div>
-        </div>
-        <p class="subhead" style="margin:14px 0 9px">نظام نقل الحركة والتحكم بالمحرك</p>
-        <div class="calc-fields">
-          <label class="calc-field">المسافة بين مركزي البكرتين (mm)<input id="centerDistanceMm" type="number" min="1" step="1" value="100"></label>
-          <label class="calc-field">قطر بكرة المحرك الصغيرة (mm)<input id="drivePulleyDiameterMm" type="number" min="1" step="1" value="16"></label>
-          <label class="calc-field">قطر بكرة الخرج الكبيرة (mm)<input id="drivenPulleyDiameterMm" type="number" min="1" step="1" value="40"></label>
-          <label class="calc-field">خطوات المحرك لكل دورة<input id="stepsPerRev" type="number" min="1" step="1" value="200"></label>
-          <label class="calc-field">Microstepping<input id="microsteps" type="number" min="1" step="1" value="16"></label>
-          <label class="calc-field">كفاءة نقل الحركة (0–1)<input id="driveEfficiency" type="number" min="0.1" max="1" step="0.01" value="0.9"></label>
-          <label class="calc-field">معامل الأمان للعزم<input id="safetyFactor" type="number" min="1" step="0.1" value="2"></label>
-        </div>
-        <div class="calc-inline"><span>نسبة تخفيض البكرات (الكبيرة ÷ الصغيرة)</span><b id="pulleyRatioRead">2.50 : 1</b></div>
-      </section>
-
-      <section class="calc-card calc-result-card">
-        <h3>3. النتائج المقترحة</h3>
-        <div class="calc-results">
-          <div class="calc-metric emphasis"><small>طول السير المفتوح بين البكرتين</small><strong id="resultBeltLength">—</strong><span>mm · لا يشمل سماحية الشدّ</span></div>
-          <div class="calc-metric"><small>عرض السير/المسار المقترح</small><strong id="resultBeltWidth">—</strong><span>mm · مع خلوص جانبي</span></div>
-          <div class="calc-metric"><small>المسافة بين مراكز العبوات</small><strong id="resultPitch">—</strong><span>mm</span></div>
-          <div class="calc-metric"><small>ارتفاع فوهة التعبئة المبدئي</small><strong id="resultNozzle">—</strong><span>mm من قاعدة العبوة</span></div>
-          <div class="calc-metric emphasis"><small>عزم المحرك التصميمي المطلوب</small><strong id="resultMotorTorque">—</strong><span>N·m · بعد معامل أمان</span></div>
-          <div class="calc-metric"><small>عدد نبضات المحرك لكل انتقال</small><strong id="resultPulses">—</strong><span id="resultPulseCaption">لكل فهرسة</span></div>
-          <div class="calc-metric"><small id="resultIndexAngleLabel">زاوية انتقال المنصة</small><strong id="resultIndexAngle">—</strong><span id="resultIndexAngleCaption">درجة</span></div>
-          <div class="calc-metric"><small>سرعة المحرك القصوى التقديرية</small><strong id="resultMotorRpm">—</strong><span>RPM عند الحركة</span></div>
-          <div class="calc-metric"><small>حركة العبوة في كل انتقال</small><strong id="resultTravel">—</strong><span id="resultTravelCaption">mm</span></div>
-          <div class="calc-metric"><small id="resultGeometryLabel">قطر المنصة المقترح</small><strong id="resultGeometry">—</strong><span id="resultGeometryCaption">mm</span></div>
-          <div class="calc-metric"><small>نسبة تخفيض القيادة</small><strong id="resultRatio">—</strong><span>دورة المحرك لكل دورة خرج</span></div>
-          <div class="calc-metric"><small>عزم الخرج قبل معامل الأمان</small><strong id="resultOutputTorque">—</strong><span>N·m عند البكرة/المحور</span></div>
-          <div class="calc-metric"><small>كتلة الحمولة المتحركة</small><strong id="resultLoad">—</strong><span id="resultLoadCaption">kg · كتلة العبوات فقط</span></div>
-        </div>
-        <div class="calc-recommendations">
-          <div class="calc-recommendation"><small>نوع المحرك المقترح مبدئيًا</small><b id="resultMotorType">—</b></div>
-          <div class="calc-recommendation"><small>فئة الدرايفر المقترحة</small><b id="resultDriver">—</b></div>
-        </div>
-        <div class="calc-footer">
-          <p>اختيار المحرك النهائي يعتمد على منحنى العزم عند سرعة التشغيل، وتيار الملفات، والحرارة، والاحتكاك المقاس فعليًا. لا تختاري المحرك من قيمة عزم التثبيت وحدها.</p>
-          <button id="calcReset" class="calc-reset" type="button">إعادة الإعدادات الافتراضية</button>
-        </div>
-      </section>
-
-      <div class="calc-bottom">
-        <section class="calc-card">
-          <h3>4. كيف حُسبت النتائج؟</h3>
-          <div class="calc-formula"><b>تباعد العبوات وحجم المنصة</b><code>pitch = Dmax + gap · R = pitch / (2 sin(π/N))</code><span>في المنصة الدوارة نضيف نصف قطر العبوة وهامش الحافة لحساب قطر المنصة.</span></div>
-          <div class="calc-formula"><b>طول السير المفتوح بين بكرتين</b><code>L = 2C + π(D + d)/2 + (D − d)²/(4C)</code><span>C المسافة بين المركزين، وD وd قطرا البكرتين.</span></div>
-          <div class="calc-formula"><b id="torqueFormulaTitle">عزم محرك المنصة الدوارة</b><code id="torqueFormula">Tmotor = SF × (J × α + Tf) / (ratio × η)</code><span id="torqueFormulaText">العزم يتأثر بعطالة المنصة والعبوات واحتكاك المحور وزمن الحركة.</span></div>
-          <div class="calc-formula"><b>نبضات المحرك</b><code id="stepsFormula">Pulses = steps/rev × microsteps × ratio ÷ number of positions</code><span>كل نبضة STEP تحرك المحرك بمقدار خطوة أو جزء خطوة حسب إعداد microstepping.</span></div>
-        </section>
-        <section class="calc-card">
-          <h3>5. ملاحظات هندسية مهمة</h3>
-          <ul id="calcWarnings" class="calc-warnings"></ul>
-          <p class="subhead" style="margin:12px 0 0">ملاحظة: طول سير نقل الحركة بين البكرات شيء مختلف عن طول أسلاك الكهرباء. طول الأسلاك يُقاس من مسار تمديدها الحقيقي، ولا يمكن استنتاجه من شكل العبوة.</p>
-        </section>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}<\/script>
-<script type="module">
-import * as T from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {STLLoader} from 'three/addons/loaders/STLLoader.js';
-import {fresh,tick,angle} from './process.mjs';
-const $=id=>document.getElementById(id), V=(x,y,z)=>new T.Vector3(x,y,z), parts=new Map(), ports=new Map(), edges=new Map(), required=[];
-let showWires=false, firmware=null, firmwareMode=false, selected=null,mode='assembly',running=false,emergency=false,s=fresh(),present=Array(6).fill(true),target=500,rate=50,drag=null,firstPort=null,wireDirty=true;
-const view=$('view'),scene=new T.Scene();scene.background=new T.Color(0xe2eaf1);
-let renderer;try{renderer=new T.WebGLRenderer({antialias:true});}catch(e){$('error').style.display='block';$('error').textContent='WebGL غير متاح في هذا المتصفح';throw e}
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;view.prepend(renderer.domElement);
-const camera=new T.PerspectiveCamera(43,1,.1,1000),orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.12;orbit.rotateSpeed=.65;orbit.zoomSpeed=.85;orbit.panSpeed=.8;orbit.maxDistance=400;orbit.minDistance=2;orbit.maxPolarAngle=Math.PI*.49;orbit.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
-function home(){const d=V(1,.75,1.15).normalize();fitBounds(new T.Box3(V(-31,-1,-25),V(31,35,25)),d)}
-function fitBounds(b,dir=V(1,.75,1.15).normalize()){if(b.isEmpty())return;const c=b.getCenter(V(0,0,0)),back=dir.clone().normalize(),right=V(0,1,0).cross(back).normalize(),up=back.clone().cross(right),tanV=Math.tan(camera.fov*Math.PI/360),tanH=tanV*Math.max(.2,camera.aspect);let dist=3;for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const p=V(x,y,z).sub(c);dist=Math.max(dist,p.dot(back)+Math.max(Math.abs(p.dot(right))/tanH,Math.abs(p.dot(up))/tanV)*1.16)}orbit.target.copy(c);camera.position.copy(c).addScaledVector(back,dist);orbit.maxDistance=Math.max(400,dist*2);orbit.update()}home();
-scene.add(new T.HemisphereLight(0xffffff,0x8795aa,2.0));const sun=new T.DirectionalLight(0xfff4e5,2.6);sun.position.set(-30,75,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75});scene.add(sun);const fill=new T.DirectionalLight(0xc2dcff,1.5);fill.position.set(35,40,-45);scene.add(fill);
-const ground=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshStandardMaterial({color:0xe2e8ee,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);const floor=new T.GridHelper(200,40,0xb8c7d5,0xd0dbe4);floor.position.y=-.24;scene.add(floor);
-const mat=(color,metalness=0,roughness=.6,opacity=1)=>new T.MeshStandardMaterial({color,metalness,roughness,transparent:opacity<1,opacity,depthWrite:opacity===1,side:T.DoubleSide});
-const M={wood:mat(0xc99b66,0,.72),steel:mat(0xaab7c2,.35,.29),black:mat(0x19232a,.15,.65),acrylic:mat(0xa6e4ed,.03,.15,.25),glass:mat(0xc1ebf4,.02,.15,.18),water:mat(0x269bcf,.04,.18,.68),blue:mat(0x22588c),green:mat(0x21745a),red:mat(0xc74442),yellow:mat(0xe7bd45),white:mat(0xe2e8ed),rubber:mat(0x181b20),copper:mat(0xca934e,.75,.35)};
-const grain=document.createElement('canvas');grain.width=512;grain.height=256;const gx=grain.getContext('2d');gx.fillStyle='#cf9f69';gx.fillRect(0,0,512,256);let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}for(let i=0;i<380;i++){let y=rand()*256;gx.strokeStyle='rgba(85,45,16,'+(.025+rand()*.12)+')';gx.lineWidth=.4+rand()*1.4;gx.beginPath();gx.moveTo(0,y);for(let x=0;x<=512;x+=16)gx.lineTo(x,y+Math.sin(x*.025+i)*(.4+rand()*1.5));gx.stroke()}const grainTex=new T.CanvasTexture(grain);grainTex.colorSpace=T.SRGBColorSpace;grainTex.wrapS=grainTex.wrapT=T.RepeatWrapping;grainTex.repeat.set(2,1);M.wood.color.set(0xffffff);M.wood.map=grainTex;
-function mesh(g,geo,m,x=0,y=0,z=0){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!m.transparent;o.receiveShadow=true;g.add(o);return o}
-const box=(g,w,h,d,m,x=0,y=0,z=0)=>mesh(g,new T.BoxGeometry(w,h,d),m,x,y,z);
-const cyl=(g,r1,r2,h,m,x=0,y=0,z=0,n=48)=>mesh(g,new T.CylinderGeometry(r1,r2,h,n),m,x,y,z);
-function tube(g,points,r,m){return mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>V(...p))),48,r,8,false),m)}
-function ring(g,r,th,m,x=0,y=0,z=0){const o=mesh(g,new T.TorusGeometry(r,th,10,48),m,x,y,z);o.rotation.x=Math.PI/2;return o}
-function part(id,name,info,pos,build,rot=false,essential=true){const g=new T.Group();g.position.set(...pos);g.userData.part=id;scene.add(g);const p={id,name,info,g,home:V(...pos),installed:true,rot,essential};parts.set(id,p);build(g,p);return p}
-const socketTorus=new T.TorusGeometry(.143,.043,8,18);
-const socketInterior=mat(0x142430,.85,.03);
-function port(id,name,x,y,z,kind='signal'){const p=parts.get(id),key=id+'.'+name,m=mat(kind==='power'?0xff634c:kind==='ground'?0x687b8e:0xffd866,.2,.35);const o=mesh(p.g,new T.CylinderGeometry(.16,.16,.32,12),m,x,y,z);o.userData.port=key;o.visible=false;
-const ring=new T.Mesh(socketTorus,m);ring.rotation.x=-Math.PI/2;ring.position.y=.165;ring.visible=false;ring.userData.port=key;o.add(ring);
-ports.set(key,{key,id,name,o,kind,m,ring});}
-const center=V(-9,0,0),R=12;
-const assetRoot='https://raw.githubusercontent.com/FreeCAD/FreeCAD-library/abe9eaf5243196137c68b25dda740b30dae6a423/';
-function station(i,y){const a=i*Math.PI/3;return [center.x+R*Math.sin(a),y,center.z-R*Math.cos(a)]}
-part('base','القاعدة الخشبية / Plywood','لوح خشب 60 × 48 cm؛ قاعدة هندسية افتراضية.',[0,1,0],g=>{box(g,60,2,48,M.wood);for(const y of [-.74,-.39,-.04,.31,.66]){box(g,60.02,.045,.035,M.copper,0,y,24.01);box(g,60.02,.045,.035,M.copper,0,y,-24.01);box(g,.035,.045,48.02,M.copper,30.01,y,0);box(g,.035,.045,48.02,M.copper,-30.01,y,0)}for(const x of [-27,27])for(const z of [-19,19])cyl(g,1.6,1.6,1,M.black,x,-1,z)});
-part('bearing','محمل المحور / Bearing','محمل دعم محوري تخطيطي؛ ليس نموذج CAD مصنع.',[-9,2.8,0],g=>{box(g,7,1.2,7,M.steel);ring(g,1.8,.4,M.steel,0,.8);ring(g,.59,.15,M.steel,0,.8);ring(g,1.22,.09,M.black,0,.84);for(let i=0;i<10;i++){const a=i*Math.PI/5;mesh(g,new T.SphereGeometry(.23,12,8),M.steel,1.22*Math.sin(a),.8,1.22*Math.cos(a))}for(const x of [-2.6,2.6])for(const z of [-2.6,2.6]){cyl(g,.36,.36,.1,M.steel,x,.65,z,6);cyl(g,.23,.23,.2,M.black,x,.78,z,6)}});
-part('shaft','عمود 8 mm / Shaft','عمود مركزي 8 mm اسمي.',[-9,5.2,0],g=>cyl(g,.4,.4,6.4,M.steel));
-part('motor','NEMA 17 Stepper','محرك خطوي مع بكرة صغيرة، أربع أطراف لملفي المحرك.',[12,4.1,0],g=>{box(g,4.2,4.2,4.2,M.black);for(let i=0;i<15;i++){const y=-1.8+i*.25;box(g,4.24,.045,4.24,M.steel,0,y,0)}box(g,4.3,.25,4.3,M.steel,0,2.1);box(g,4.3,.25,4.3,M.steel,0,-2.1);cyl(g,1.1,1.1,.2,M.steel,0,2.28);cyl(g,.25,.25,1.2,M.steel,0,2.8);for(const x of [-1.7,1.7])for(const z of [-1.7,1.7]){cyl(g,.19,.19,.12,M.black,x,2.26,z);box(g,.23,.02,.05,M.steel,x,2.33,z)}box(g,1.55,.75,.55,M.white,0,-.85,2.35);for(let j=0;j<4;j++)box(g,.16,.2,.07,M.copper,-.48+j*.32,-.83,2.65);silkscreen(g,'NEMA 17',2.65,.55,0,2.24,1.1,'#283b4d')});
-part('small','بكرة صغيرة / GT2 16T','بكرة محرك اسمية.',[12,6.85,0],g=>{cyl(g,.65,.65,.65,M.steel);for(let i=0;i<16;i++){const a=i*Math.PI/8;box(g,.14,.55,.14,M.steel,.64*Math.sin(a),0,.64*Math.cos(a))}});
-part('large','بكرة كبيرة / GT2 40T','تخفيض نسبة الدوران 2.5:1.',[-9,6.85,0],g=>{cyl(g,1.35,1.35,.65,M.steel);for(let i=0;i<40;i++){const a=i*Math.PI/20;box(g,.13,.55,.13,M.steel,1.35*Math.sin(a),0,1.35*Math.cos(a))}},true);
-part('belt','حزام مسنن / Timing belt','مسار حزام تخطيطي بين المحورين، دون محاكاة مرونة أو شد.',[1.5,6.85,0],g=>{const pts=[],rL=1.4,rS=.7,dist=21,a0=Math.acos((rL-rS)/dist);for(let i=0;i<=32;i++){const a=a0+(2*Math.PI-2*a0)*i/32;pts.push(V(-10.5+rL*Math.cos(a),0,rL*Math.sin(a)))}for(let i=0;i<=32;i++){const a=-a0+2*a0*i/32;pts.push(V(10.5+rS*Math.cos(a),0,rS*Math.sin(a)))}const positions=[],indices=[];for(let i=0;i<pts.length;i++){const p=pts[i],pre=pts[(i+pts.length-1)%pts.length],next=pts[(i+1)%pts.length],d=next.clone().sub(pre).normalize(),n=V(-d.z,0,d.x);for(const h of [-.33,.33])for(const t of [-.08,.08])positions.push(p.x+n.x*t,h,p.z+n.z*t)}for(let i=0;i<pts.length;i++){const a=i*4,b=((i+1)%pts.length)*4;for(const [u,v] of [[0,1],[1,3],[3,2],[2,0]])indices.push(a+u,b+u,a+v,a+v,b+u,b+v)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();mesh(g,geo,M.rubber)});
-part('tray','قرص المنصة / Rotary tray','قرص 34 cm مع ستة مواضع للزجاجات.',[-9,8,0],g=>{cyl(g,17,17,1.2,M.wood);for(let i=0;i<6;i++){const a=i*Math.PI/3;ring(g,3.3,.13,M.steel,R*Math.sin(a),.65,-R*Math.cos(a))}},true);
-part('holder','حامل أكريليك / Acrylic holder','لوح شفاف بفتحات قطرها الاسمي 6.6 cm.',[-9,14,0],g=>{const shape=new T.Shape();shape.absarc(0,0,16.6,0,Math.PI*2,false);for(let i=0;i<6;i++){const a=i*Math.PI/3,hole=new T.Path();hole.absarc(R*Math.sin(a),R*Math.cos(a),3.35,0,Math.PI*2,true);shape.holes.push(hole)}const o=mesh(g,new T.ExtrudeGeometry(shape,{depth:.5,bevelEnabled:false,curveSegments:32}),M.acrylic);o.rotation.x=-Math.PI/2;for(let i=0;i<3;i++){const a=(i+.5)*Math.PI*2/3;cyl(g,.23,.23,5.5,M.steel,15*Math.sin(a),-2.75,-15*Math.cos(a))}},true);
-const waters=[],caps=[];
-for(let i=0;i<6;i++)part('b'+i,'زجاجة '+(i+1)+' / 500 mL','زجاجة شفافة؛ مستوى الماء يمثل الحجم المحسوب.',station(i,8.7),(g)=>{const profile=[[0,0],[2.55,0],[2.95,.23],[3.12,.65],[3.15,1.4],[3.15,2.4],[3.04,2.55],[3.15,2.75],[3.15,5],[3.04,5.15],[3.15,5.35],[3.15,13.1],[3.04,13.3],[3.15,13.5],[3.15,15.2],[3.04,15.9],[2.75,16.5],[1.85,17.4],[1.18,17.95],[1.18,19.1],[1.05,19.1],[1.05,17.95]].map(p=>new T.Vector2(...p));mesh(g,new T.LatheGeometry(profile,64),M.glass);for(let j=0;j<3;j++)ring(g,1.2,.045,M.steel,0,18.2+j*.22);const band=mat(0x177baf,0,.5,.94);const label=mesh(g,new T.CylinderGeometry(3.165,3.165,3.2,64,1,true),band,0,9.4);const water=cyl(g,3.05,3.05,1,M.water,0,.5);water.visible=false;waters[i]=water;const cap=cyl(g,1.4,1.4,.75,M.blue,0,19.45);cap.visible=false;caps[i]=cap;},true,false);
-let reservoirWater;
-part('tankPart','خزان المياه / 5 L','خزان شفاف؛ كمية الماء تتغير وفق حفظ الحجم.',[21,2.1,-13],g=>{box(g,17.6,.5,17.6,M.steel,0,.25);for(const x of [-8.8,8.8])box(g,.22,18,17.6,M.glass,x,9.5);for(const z of [-8.8,8.8])box(g,17.6,18,.22,M.glass,0,9.5,z);for(const x of [-8.8,8.8])for(const z of [-8.8,8.8])box(g,.2,18,.2,M.steel,x,9.5,z);reservoirWater=box(g,17,1,17,M.water,0,.5);box(g,18,.55,18,M.blue,0,18.6);cyl(g,1.2,1.2,.6,M.white,0,19.2)});
-part('pump','مضخة / 12 V pump','تدفق اسمي قابل للتعديل؛ لا توجد منحنيات أداء مقاسة.',[23,4.3,1.5],g=>{box(g,6,.35,4.1,M.steel,0,-2.05);const o=cyl(g,1.6,1.6,4.6,M.steel,-.5,0);o.rotation.z=Math.PI/2;const head=cyl(g,1.85,1.85,1.45,M.black,2.25,0);head.rotation.z=Math.PI/2;for(let j=0;j<6;j++){const a=j*Math.PI/3;const screw=cyl(g,.13,.13,.14,M.steel,3.02,1.39*Math.sin(a),1.39*Math.cos(a));screw.rotation.z=Math.PI/2}silkscreen(g,'12 V PUMP',3,.65,-.4,1.61,0,'#fff','#174e6c');for(const z of [-2.4,2.4]){const p=cyl(g,.5,.5,1.8,M.white,2,.25,z);p.rotation.x=Math.PI/2}});
-part('valve','صمام كهربائي / Solenoid valve','صمام 12 V مغلق عادة، يُفتح أثناء التعبئة.',[11,23,-17],g=>{box(g,4,2.2,2.8,M.copper);cyl(g,1.48,1.48,.48,M.copper,0,1.32);box(g,2.7,2.8,2.7,M.black,0,2.75);cyl(g,.34,.34,.24,M.steel,0,4.27);box(g,1.2,.8,.65,M.black,0,2.7,1.62);for(const x of [-2.7,2.7]){const o=cyl(g,.55,.55,1.5,M.steel,x,0);o.rotation.z=Math.PI/2;const nut=cyl(g,.86,.86,.65,M.copper,x*.8,0,0,6);nut.rotation.z=Math.PI/2;for(let j=0;j<4;j++){const thread=mesh(g,new T.TorusGeometry(.55,.045,8,24),M.steel,x+Math.sign(x)*(.12+j*.12),0,0);thread.rotation.y=Math.PI/2}}silkscreen(g,'12V NC',2,.6,0,4.17,0,'#fff')});
-part('frame','حامل فوهة / Filling frame','قائم معدني يحمل فوهة التعبئة فوق الموضع الأول.',[-9,2,-20],g=>{box(g,4,.5,4,M.steel,0,.25);box(g,1.4,32,1.4,M.steel,0,16);box(g,1.4,1.4,8,M.steel,0,31,4);box(g,22,.7,1.3,M.steel,11,21,-.5);box(g,1.4,24,1.4,M.steel,22,12,-.5);box(g,4,.5,4,M.steel,22,.25,-.5);for(const x of [10,16]){box(g,2.5,2,.5,M.steel,x,20.3,2.4);box(g,2.5,.5,3,M.steel,x,20.1,1.3)}});
-part('nozzle','فوهة التعبئة / Nozzle','فوهة ثابتة؛ يجب أن تتوقف المنصة قبل الضخ.',[-9,30.6,-12],g=>{cyl(g,.62,.62,2.2,M.steel);cyl(g,.2,.4,1,M.steel,0,-1.5)});
-part('hose','الخراطيم / Tubing','أنابيب من الخزان إلى المضخة والصمام والفوهة؛ مسار مرئي تخطيطي.',[0,0,0],g=>{tube(g,[[23,5,-4.2],[25,4.5,-2.2],[25,4.55,-.9]],.42,M.glass);tube(g,[[25,4.55,3.9],[28,7,-3],[29,23,-8],[23,23,-16],[19,23,-16]],.4,M.glass);tube(g,[[15,23,-16],[13.8,23,-17]],.4,M.glass);tube(g,[[8.3,23,-17],[2,26,-20],[-9,33,-20],[-9,33,-12],[-9,31.7,-12]],.4,M.glass)});
-part('scale','خلية وزن / Load cell + HX711','محطة تحقق عند الموضع التالي للتعبئة؛ الوزن مشتق من الحجم في المحاكاة.',station(-1,3.5),g=>{box(g,5,1.5,5,M.steel);box(g,3.5,.35,2,M.green,0,1.1);box(g,2,.3,1,M.black,0,1.35)});
-let capHead;
-part('capper','محطة تغطية / Servo actuator','رأس كبس مبسط، لا يحاكي عزم ربط الأغطية الملولبة.',[-28.5,2,6],g=>{box(g,2,32,2,M.steel,0,16);box(g,9.2,2,3,M.blue,4.55,31);capHead=cyl(g,1.5,1.5,3,M.steel,9.108,30,0)});
-function silkscreen(g,txt,w,d,x,y,z,fg='#e4edf1',bg=null){const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,256,64)}ctx.fillStyle=fg;ctx.font='bold 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,128,32);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const o=mesh(g,new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}),x,y,z);o.rotation.x=-Math.PI/2;o.castShadow=false;return o}
-function chip(g,w,d,x,z,pins=8){box(g,w,.28,d,M.black,x,.27,z);for(let i=0;i<pins;i++)for(const side of [-1,1])box(g,.065,.07,.27,M.steel,x-w*.45+i*w*.9/Math.max(1,pins-1),.20,z+side*(d/2+.08));}
-function board(id,name,info,pos,w,d,color,build){return part(id,name,info,pos,g=>{box(g,w,.17,d,color);for(const x of [-w/2+.35,w/2-.35])for(const z of [-d/2+.35,d/2-.35]){ring(g,.12,.035,M.steel,x,.1,z);cyl(g,.10,.10,.08,M.black,x,.095,z);cyl(g,.14,.14,.4,M.copper,x,-.27,z)}build?.(g);if(id!=='lcd'){silkscreen(g,id==='mega'?'MEGA 2560':id==='driver'?'DRV8825':id==='buck'?'DC-DC 5V':'MOSFET',Math.min(w*.75,4.6),.52,0,.101,-d*.36);for(let i=0;i<5;i++){const xx=-w*.32+i*w*.13;box(g,.17,.09,.28,M.white,xx,.13,d*.29);box(g,.21,.06,.07,M.steel,xx,.12,d*.29+.13)}}})}
-board('mega','Arduino Mega 2560','لوحة التحكم، أطراف رقمية وI2C. نموذج سلوكي وليس محاكي AVR.',[19,2.5,13],10,5,M.blue,g=>{chip(g,2.25,2.25,0,0,12);box(g,1.6,.75,1.5,M.steel,-4,.48);box(g,.12,.48,1.1,M.black,-4.83,.48,0);box(g,1.15,.72,1.3,M.black,-4,.45,1.7);for(const z of [-2.1,2.1]){box(g,8,.4,.43,M.black,0,.28,z);for(let i=0;i<31;i++){const x=-3.8+i*.252;box(g,.12,.025,.14,M.steel,x,.49,z);box(g,.065,.028,.075,M.black,x,.51,z)}}chip(g,.8,.7,-2.4,.3,4);box(g,.75,.18,.35,M.steel,-1.8,-.01,-.7);for(let i=0;i<3;i++)cyl(g,.18,.18,.3,M.steel,-3+i*.42,.25,1.1);silkscreen(g,'USB',.95,.28,-3.7,.13,-1.3)});
-board('driver','DRV8825 Stepper driver','STEP/DIR/EN + VMOT، ملفان A/B.',[9,2.5,13],4.4,3.4,M.green,g=>{box(g,1.9,.44,1.8,M.steel,0,.35);for(let j=-3;j<=3;j++)box(g,.12,.43,1.8,M.steel,j*.25,.74);for(const z of [-1.35,1.35]){box(g,3.65,.3,.28,M.black,0,.22,z);for(let i=0;i<12;i++)box(g,.11,.15,.11,M.copper,-1.68+i*.30,.46,z)}cyl(g,.35,.35,.24,M.white,1.35,.26,.55);box(g,.38,.03,.08,M.steel,1.35,.4,.55)});
-board('mos','Dual MOSFET switch','قناتان للمضخة والصمام، تمثلان وحدات تشغيل مع حماية الجهد العكسي.',[27,2.5,7],4.5,4,M.green,g=>{for(const x of [-1,1]){chip(g,1.2,1.1,x,-.2,3);box(g,1.3,.07,.55,M.steel,x,.42,-.35)}box(g,4,.65,.8,M.blue,0,.43,1.35);for(let i=0;i<6;i++){cyl(g,.15,.15,.09,M.steel,-1.65+i*.66,.79,1.35);box(g,.26,.05,.065,M.black,-1.65+i*.66,.84,1.35)}});
-board('buck','Buck converter 12V → 5V','منظم 5 V للأجهزة المنطقية.',[25,2.5,18],5,3,M.blue,g=>{cyl(g,.72,.72,.62,M.black,-.7,.4);for(let j=0;j<5;j++)ring(g,.72,.035,M.copper,-.7,.15+j*.12,0);for(const x of [-1.8,1.6]){cyl(g,.45,.45,.88,M.steel,x,.53,-.6);cyl(g,.42,.42,.025,M.black,x,.98,-.6)}chip(g,.9,.75,.75,.25,5);box(g,.55,.45,.7,M.blue,1.7,.32,.8);cyl(g,.16,.16,.055,M.steel,1.7,.58,.8)});
-part('psu','Power supply 12 V','مصدر طاقة DC؛ لا يوجد تمثيل لتوصيل التيار المتردد.',[7,3.4,19],g=>{box(g,9,2.6,5,M.steel);for(let i=0;i<15;i++)for(let j=0;j<6;j++)box(g,.28,.026,.23,M.black,-3.9+i*.54,1.315,-1.65+j*.6);for(const x of [-4.15,4.15])for(const z of [-2.1,2.1]){cyl(g,.16,.16,.08,M.black,x,1.35,z);box(g,.21,.018,.04,M.steel,x,1.4,z)}box(g,3.3,1.05,.9,M.black,0,.1,-2.65);for(let i=0;i<5;i++){cyl(g,.19,.19,.08,M.steel,-1.24+i*.62,.67,-2.65);box(g,.25,.02,.05,M.black,-1.24+i*.62,.72,-2.65)}silkscreen(g,'DC 12V',2.5,.75,2.1,1.35,1.65,'#253647','#dce5ec')});
-const lcdCanvas=document.createElement('canvas');lcdCanvas.width=512;lcdCanvas.height=192;const lcdContext=lcdCanvas.getContext('2d'),lcdTexture=new T.CanvasTexture(lcdCanvas);lcdTexture.colorSpace=T.SRGBColorSpace;
-board('lcd','LCD 20×4 I2C','عرض حالة العملية عبر SDA/SCL.',[18,2.6,19],8,4,M.green,g=>{box(g,6.6,.5,2.8,M.black,0,.4);box(g,6,.06,2.2,new T.MeshBasicMaterial({map:lcdTexture}),0,.7)});
-part('flow','Flow sensor','حساس معدل تدفق؛ إشارة نبضية إلى D18.',[17,23,-16],g=>{cyl(g,1.38,1.38,1.75,M.black);ring(g,1.15,.12,M.steel,0,.9);for(let j=0;j<4;j++){const a=j*Math.PI/2;cyl(g,.12,.12,.13,M.steel,1.03*Math.sin(a),.96,1.03*Math.cos(a))}for(const x of [-2,2]){const o=cyl(g,.55,.55,1.3,M.white,x,0);o.rotation.z=Math.PI/2;for(let j=0;j<4;j++){const t=mesh(g,new T.TorusGeometry(.56,.045,8,24),M.white,x+Math.sign(x)*j*.12,0,0);t.rotation.y=Math.PI/2}}silkscreen(g,'FLOW →',2,.56,0,1.03,0,'#fff');});
-part('photo','Photoelectric sensor','يتحقق من وجود الزجاجة عند التعبئة.',[0,17,-20],g=>{box(g,.65,15,.65,M.steel,0,-7.5);const head=new T.Group();head.position.set(-2.8,0,2.4);head.rotation.y=.73;g.add(head);box(head,2.5,2,2,M.yellow);const o=cyl(head,.65,.65,.4,M.black,-1.35,0);o.rotation.z=Math.PI/2;const arm=box(g,3.8,.5,.5,M.steel,-1.4,0,1.2);arm.rotation.y=.71});
-part('level','Tank level sensor','حساس مستوى الخزان، يمثل إشارة نقص الماء.',[21,21.5,-13],g=>{cyl(g,.8,.8,1,M.white);cyl(g,.25,.25,3,M.steel,0,-1.8)});
-part('hall','Hall home sensor','حساس مرجعي للمنصة؛ يقرأ علامة البداية.',[-9,7.2,16.8],g=>{box(g,2.3,.5,1.5,M.green);box(g,.6,.5,.6,M.black)});
-part('enc','Rotary encoder','مشفر محور تمثيلي يقيس زاوية المنصة.',[-9,4.4,0],g=>{ring(g,1.15,.25,M.black);box(g,2,.7,1.2,M.blue,1.6,0)});
-part('panel','أزرار ولوحة تشغيل / HMI','START وSTOP وإيقاف طارئ تمثيلي، ومؤشر وجرس.',[-5,3,21],g=>{box(g,7,2,5,M.black);box(g,6.8,.12,4.8,M.steel,0,1.03,0);for(const [x,c,n] of [[-2,M.green,'START'],[0,M.yellow,'STOP'],[2,M.red,'E-STOP']]){cyl(g,.81,.81,.12,M.black,x,1.15);cyl(g,.65,.65,.4,c,x,1.38);silkscreen(g,n,1.8,.55,x,1.11,-1.25,'#152c3d')}cyl(g,.35,.35,.35,M.yellow,-2,1.3,1.5);cyl(g,.5,.5,.3,M.black,2,1.3,1.5);for(let i=0;i<5;i++)box(g,.04,.02,.45,M.steel,1.8+i*.1,1.46,1.5);for(const x of [-3,3])for(const z of [-2,2])cyl(g,.12,.12,.09,M.black,x,1.14,z)});
-const pinSets={
- mega:[['D2','D3','D4','D5','D6','D7','D8','D9','D18','D19','D20','D21','D22','D23','D24','D25','D26','D27','D30','D31','D32','5V','GND'],9,4],
- driver:[['STEP','DIR','EN','RESET','SLEEP','M0','M1','M2','VMOT','GND','A1','A2','B1','B2'],4,3],
- motor:[['A1','A2','B1','B2'],4,4],
- mos:[['IN1','IN2','12V','GND','P+','P-','V+','V-'],4,4],
- buck:[['IN+','IN-','OUT+','OUT-'],5,3],psu:[['12V','GND'],4,3],
- pump:[['+','-'],3,3],valve:[['+','-'],3,3],
- lcd:[['SDA','SCL','5V','GND'],7,3],
- flow:[['SIG','5V','GND'],3,2],photo:[['SIG','5V','GND'],2,2],
- level:[['SIG','5V','GND'],2,2],hall:[['SIG','5V','GND'],2,1.5],
- enc:[['A','B','5V','GND'],3,2],scale:[['DT','SCK','5V','GND'],4,4],
- capper:[['PWM','5V','GND'],3,3],panel:[['START','STOP','ESTOP','LED','BUZZ','GND'],6,4]
-};
-for(const [id,[names,w,d]] of Object.entries(pinSets)){const n=Math.ceil(names.length/2);names.forEach((name,i)=>port(id,name,-w/2+.3+(i%n)*((w-.6)/Math.max(1,n-1)),id==='capper'?28:id==='motor'?2.5:id==='psu'?1.5:id==='pump'||id==='valve'?2:.95,i<n?-d/2:d/2,(/GND|IN-|OUT-/.test(name)?'ground':/5V|12V|VMOT|IN\+|OUT\+/.test(name)?'power':'signal')))}
-function req(a,b){required.push([a,b])}
-for(const [a,b] of [['D2','STEP'],['D3','DIR'],['D4','EN']])req('mega.'+a,'driver.'+b);
-for(const p of ['A1','A2','B1','B2'])req('driver.'+p,'motor.'+p);
-for(const a of ['driver.VMOT','buck.IN+','mos.12V'])req('psu.12V',a);
-for(const a of ['driver.GND','buck.IN-','mos.GND'])req('psu.GND',a);
-for(const pin of ['RESET','SLEEP'])req('buck.OUT+','driver.'+pin);for(const pin of ['M0','M1','M2'])req('buck.OUT-','driver.'+pin);
-req('mega.D5','mos.IN1');req('mega.D6','mos.IN2');req('mos.P+','pump.+');req('mos.P-','pump.-');req('mos.V+','valve.+');req('mos.V-','valve.-');
-req('mega.D20','lcd.SDA');req('mega.D21','lcd.SCL');req('mega.D18','flow.SIG');req('mega.D22','photo.SIG');req('mega.D23','level.SIG');req('mega.D24','hall.SIG');req('mega.D19','enc.A');req('mega.D25','enc.B');req('mega.D26','scale.DT');req('mega.D27','scale.SCK');req('mega.D9','capper.PWM');
-for(const id of ['mega','lcd','flow','photo','level','hall','enc','scale','capper']){req('buck.OUT+',id+'.5V');req('buck.OUT-',id+'.GND')}
-for(const [a,b] of [['D30','START'],['D31','STOP'],['D32','ESTOP'],['D7','LED'],['D8','BUZZ']])req('mega.'+a,'panel.'+b);
-req('buck.OUT-','panel.GND');
-const edgeKey=(a,b)=>[a,b].sort().join('|'), expected=new Set(required.map(e=>edgeKey(...e)));
-function makeNet(links){const parent=new Map();function root(x){if(!parent.has(x))parent.set(x,x);let r=x;while(parent.get(r)!==r)r=parent.get(r);while(parent.get(x)!==x){const n=parent.get(x);parent.set(x,r);x=n}return r}for(const [a,b] of links){const ra=root(a),rb=root(b);if(ra!==rb)parent.set(rb,ra)}return root}
-const referenceRoot=makeNet(required);
-function allowedWire(a,b){return a!==b&&ports.has(a)&&ports.has(b)&&referenceRoot(a)===referenceRoot(b)}
-function wireProgress(links){const connected=makeNet(links.filter(([a,b])=>allowedWire(a,b)));return required.filter(([a,b])=>connected(a)!==connected(b))}
-
-function message(str){$('message').textContent=str}
-function locked(){return running||s.phase!=='fill'||s.index>0||s.vol.some(v=>v>0)||emergency||s.done||!!s.fault}
-function editOK(){if(locked()){message('أعيدي ضبط الدورة RESET قبل تعديل التركيب أو التوصيلات.');return false}return true}
-function addWire(a,b,options={}){if(!ports.has(a)||!ports.has(b)||a===b)return false;const key=edgeKey(a,b);if(edges.has(key))return false;const valid=allowedWire(a,b),pa=ports.get(a),pb=ports.get(b),color=options.color??(valid?(pa.kind==='ground'||pb.kind==='ground'?0x262b33:pa.kind==='power'||pb.kind==='power'?(/12V|VMOT|IN\+/.test(a+b)?0xd24a39:0xf29335):/A1|A2|B1|B2/.test(a+b)?0x407fd4:0xe9ce54):0xff375a);const line=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color,roughness:.58}));scene.add(line);edges.set(key,{a,b,line,valid,color,bends:options.bends||[]});wireDirty=true;return true}
-function removeWire(key){const e=edges.get(key);if(!e)return;scene.remove(e.line);e.line.geometry.dispose();e.line.material.dispose();edges.delete(key);wireDirty=true}
-function wireStats(){const missing=wireProgress([...edges.values()].map(e=>[e.a,e.b])),wrong=[...edges.values()].filter(e=>!e.valid);return {missing,wrong}}
-function renderWires(){const w=wireStats();$('wireCount').textContent=(required.length-w.missing.length)+' / '+required.length+' صحيحة | '+w.wrong.length+' خاطئة';$('wireCount').className=w.missing.length||w.wrong.length?'bad':'good';$('wires').replaceChildren();for(const [key,e] of edges){const row=document.createElement('div');row.className='wire '+(e.valid?'good':'bad');const text=document.createElement('span');text.textContent=e.a+' ↔ '+e.b;const btn=document.createElement('button');btn.textContent='×';btn.title='حذف السلك';btn.onclick=()=>{if(editOK()){removeWire(key);renderWires()}};row.append(text,btn);$('wires').append(row)}refreshWireBoard()}
-function wireGeometry(){if(!wireDirty)return;scene.updateMatrixWorld(true);let k=0;for(const e of edges.values()){const a=ports.get(e.a).o.getWorldPosition(V(0,0,0)),b=ports.get(e.b).o.getWorldPosition(V(0,0,0)),lane=22.8+(k++%9)*.16,low=2.4+(k%5)*.13;const elevated=a.y>8||b.y>8,routeX=31.1+(k%7)*.13;const pts=elevated?[a,V(a.x,a.y+.35,a.z),V(routeX,a.y+.35,a.z),V(routeX,low,a.z),V(routeX,low,lane),V(b.x-.35,low,lane),V(b.x-.35,b.y+.5,b.z),b]:[a,V(a.x,a.y+.45,a.z),V(a.x+.35,a.y+.45,a.z+.5),V(a.x+.35,low,lane),V(b.x-.35,low,lane),V(b.x-.35,b.y+.45,b.z+.5),V(b.x,b.y+.45,b.z),b];const clean=pts.filter((p,i)=>i===0||p.distanceTo(pts[i-1])>.01);const c=new T.CatmullRomCurve3(clean,false,'centripetal');e.line.geometry.dispose();e.line.geometry=new T.TubeGeometry(c,48,.065,7,false);e.line.visible=mode==='wire'||showWires}wireDirty=false}
-const ref=$('ref');for(const [a,b] of required){const d=document.createElement('div');d.textContent=a+' ↔ '+b;ref.append(d)}
-for(const id of ['portA','portB']){const select=$(id);for(const p of ports.values()){const option=document.createElement('option');option.value=p.key;option.textContent=p.key;select.append(option)}}$('portB').selectedIndex=1;
-function doConnect(){if(!editOK())return;const a=$('portA').value,b=$('portB').value;if(!addWire(a,b)){message('اختاري طرفين مختلفين وغير متصلين مسبقًا.');return}renderWires();message(allowedWire(a,b)?'تم التوصيل الصحيح.':'هذا السلك يربط شبكتين مختلفتين وسيمنع التشغيل.')}
-$('connect').onclick=doConnect;$('clear').onclick=()=>{if(editOK()){cancelDraft();wireUndo=[];for(const k of [...edges.keys()])removeWire(k);renderWires()}};$('auto').onclick=()=>{if(!editOK())return;cancelDraft();wireUndo=[];for(const k of [...edges.keys()])removeWire(k);for(const e of required)addWire(...e);renderWires();message('تم تركيب جميع أسلاك المخطط المرجعي.')};
-function setMode(m,learning=false){mode=m;wireLearning=m==='wire'&&learning;cancelDraft();for(const [id,n] of [['assemblyMode','assembly'],['wireMode','wire'],['viewMode','view']])$(id).classList.toggle('active',m===n&&(id!=='wireMode'||!wireLearning));
-for(const p of ports.values()){
- p.o.visible=m==='wire';p.ring.visible=wireLearning;p.o.material=wireLearning?socketInterior:p.m;
-}wireDirty=true;syncWireMode();$('hint').textContent=m==='wire'?(wireLearning?'اضغطي فتحتين لتوصيل سلك. استخدمي زر تعليم الربط للعودة إلى اللوحة.':'اختاري طرفين ملونين أو استخدمي قوائم التوصيل.'):m==='assembly'?'اسحبي القطع المفصولة لتركيبها. Shift + سحب لفصل قطعة. اسحبي للدوران، زر الفأرة الأيمن للتحريك.':'اسحبي الخلفية لتدوير المشهد، واستخدمي عجلة الفأرة للتقريب.'}
-$('assemblyMode').onclick=()=>setMode('assembly');$('wireMode').onclick=()=>{wireView='2d';setMode('wire')};$('viewMode').onclick=()=>setMode('view');$('home').onclick=home;
-function drawParts(){const q=$('search').value.toLowerCase(),list=$('parts'),scroll=list.scrollTop,category=$('category').value;list.replaceChildren();for(const p of parts.values()){if(!p.name.toLowerCase().includes(q)&&!p.id.includes(q)&&!p.info.toLowerCase().includes(q))continue;if(category!=='all'&&category!==partCategory(p.id))continue;if(onlyLoose&&p.installed)continue;const btn=document.createElement('button');btn.className='part'+(selected===p?' selected':'');const n=document.createElement('span');n.textContent=p.name;const t=document.createElement('span');t.className=p.installed?'tag':'off';t.textContent=p.installed?'مركبة':'مفصولة';const info=document.createElement('small');info.textContent=p.info;const src=document.createElement('small');src.className='asset-status';src.textContent=p.assetLoaded?(originalCAD?'FreeCAD STL · CC BY 3.0':'عرض ملون · STL متاح'):p.assetPending?'تحميل CAD...':'نموذج تخطيطي';btn.append(n,t,info,src);btn.onclick=()=>{selectPart(p);if(!p.installed){setMode('assembly');fitPart(p)}};list.append(btn)}list.scrollTop=scroll;$('assemblyCount').textContent=[...parts.values()].filter(p=>p.installed).length+' / '+parts.size+' قطعة مركبة'}
-let onlyLoose=false;function partCategory(id){return /^b[0-5]$/.test(id)?'bottles':['base','bearing','shaft','motor','small','large','belt','tray','holder','frame','capper'].includes(id)?'mechanical':['tankPart','pump','valve','nozzle','hose','flow'].includes(id)?'fluid':'electric'}$('search').oninput=drawParts;$('category').onchange=drawParts;$('onlyLoose').onclick=()=>{onlyLoose=!onlyLoose;$('onlyLoose').classList.toggle('active',onlyLoose);drawParts()};
-let helper=null,ghost=null;
-function selectPart(p){selected=p;if(helper){scene.remove(helper);helper.geometry.dispose();helper.material.dispose()}helper=new T.BoxHelper(p.g,0x4ed8c5);scene.add(helper);if(ghost){scene.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();ghost=null}if(!p.installed){const b=visibleBounds(p.g),size=b.getSize(V(0,0,0));ghost=new T.Box3Helper(new T.Box3().setFromCenterAndSize(p.home.clone().add(b.getCenter(V(0,0,0)).sub(p.g.position)),size),0x4ed8c5);scene.add(ghost)}$('selectedName').textContent=p.name;$('selectedInfo').textContent=p.info;if(p.assetLoaded){const a=document.createElement('a');a.href=p.assetUrl;a.target='_blank';a.rel='noopener noreferrer';a.className='source-link';a.textContent=' · CAD source / '+p.assetAuthor+' (CC BY 3.0)';$('selectedInfo').append(a)}drawParts()}
-function park(p){const i=[...parts.keys()].filter(k=>k!=='base').indexOf(p.id);if(p.id==='base')return p.home.clone();return V(44+(i%4)*17,Math.max(p.home.y,3),-34+Math.floor(i/4)*19)}
-function install(p){p.installed=true;p.g.position.copy(p.home);p.g.rotation.y=0;wireDirty=true}
-function detach(p){p.installed=false;p.g.position.copy(park(p));p.g.rotation.y=0;wireDirty=true}
-$('detach').onclick=()=>{if(selected&&selected.id!=='base'&&editOK()){detach(selected);selectPart(selected);setMode('assembly');fitPart(selected);message('اسحبي القطعة إلى الإطار المحدد أو اضغطي تركيب.')}};$('attach').onclick=()=>{if(selected&&editOK()){install(selected);selectPart(selected);fitPart(selected);message('تم تثبيت القطعة في موقعها الاسمي.')}};$('focus').onclick=()=>{if(selected){fitPart(selected)}};
-$('explode').onclick=()=>{if(editOK()){for(const p of parts.values())if(p.id!=='base')detach(p);if(selected)selectPart(selected);drawParts();fitAll();message('القطع مفصولة. اختاري القطعة ثم اسحبيها إلى موضعها أو اضغطي تركيب.')}};$('assemble').onclick=()=>{if(editOK()){for(const p of parts.values())install(p);if(selected)selectPart(selected);drawParts();home();message('تم تركيب المكونات في مواضعها الاسمية.')}};
-const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(V(0,1,0),0);
-function cast(ev){const r=renderer.domElement.getBoundingClientRect();pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera)}
-function owner(o){for(let a=o;a;a=a.parent)if(a.userData.part)return parts.get(a.userData.part);return null}
-renderer.domElement.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;cast(ev);if(mode==='wire'){const key=pick3DPort(ev);if(key){ev.preventDefault();ev.stopImmediatePropagation();chooseWirePin(key);return}return}if(mode==='view'){const h=ray.intersectObjects([...parts.values()].filter(p=>p.g.visible).map(p=>p.g),true).find(h=>h.object.visible&&!h.object.userData.port&&!h.object.userData.decorativeHidden);if(h){const p=owner(h.object);if(p)selectPart(p)}return}if(mode!=='assembly')return;const hits=ray.intersectObjects([...parts.values()].filter(p=>p.g.visible).map(p=>p.g),true).filter(h=>!h.object.userData.port&&!h.object.userData.decorativeHidden&&h.object.visible);if(!hits.length)return;const p=owner(hits[0].object);if(!p)return;selectPart(p);if(locked()||p.id==='base'||(!ev.shiftKey&&p.installed))return;plane.constant=-p.g.position.y;const hit=ray.ray.intersectPlane(plane,V(0,0,0));if(!hit)return;drag={p,offset:p.g.position.clone().sub(hit),start:p.g.position.clone(),moved:false};orbit.enabled=false;renderer.domElement.setPointerCapture(ev.pointerId);ev.stopImmediatePropagation()},true);
-renderer.domElement.addEventListener('pointermove',ev=>{if(!drag)return;cast(ev);const hit=ray.ray.intersectPlane(plane,V(0,0,0));if(!hit)return;const next=hit.add(drag.offset);if(next.distanceTo(drag.start)>.5)drag.moved=true;if(drag.moved){drag.p.g.position.copy(next);wireDirty=true}});
-function endDrag(){if(!drag)return;const p=drag.p;if(drag.moved){const d=Math.hypot(p.g.position.x-p.home.x,p.g.position.z-p.home.z);if(d<2.2){install(p);message('تم تثبيت '+p.name)}else{p.installed=false;message('تم فصل '+p.name+'؛ أعيديها إلى موقعها للتثبيت.')}selectPart(p)}drag=null;orbit.enabled=true;drawParts()}
-renderer.domElement.addEventListener('pointerup',endDrag);renderer.domElement.addEventListener('pointercancel',endDrag);
-for(let i=0;i<6;i++){const lab=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=true;c.onchange=()=>{if(editOK()){present[i]=c.checked;parts.get('b'+i).g.visible=c.checked}else c.checked=present[i]};lab.append(c,' '+(i+1));$('presence').append(lab)}
-function val(id,min,max){const n=Number($(id).value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min}
-function start(){if(firmwareMode){message('RESET قبل بدء الدورة الآلية.');return}if(emergency||s.fault||s.done){message('أعيدي الضبط أولًا.');return}const missingParts=[...parts.values()].filter(p=>p.essential&&!p.installed||p.id.startsWith('b')&&/^b[0-5]$/.test(p.id)&&present[Number(p.id[1])]&&!p.installed);const w=wireStats();if(missingParts.length||w.missing.length||w.wrong.length){message('التشغيل ممنوع: '+missingParts.length+' قطع غير مركبة، '+w.missing.length+' أسلاك ناقصة، '+w.wrong.length+' خاطئة.');return}if(s.phase==='fill'&&s.index===0&&s.vol.every(v=>v===0)){target=val('target',50,500);rate=val('rate',5,100);s=fresh(val('tank',0,5000))}running=true;setMode('view');message('بدأت دورة التشغيل.')}
-$('start').onclick=start;$('stop').onclick=()=>{running=false;s.flow=0;message('إيقاف مؤقت. START للاستئناف.')};$('estop').onclick=()=>{running=false;s.flow=0;emergency=true;message('إيقاف طارئ مقفل — RESET لإعادة الضبط.')};$('reset').onclick=()=>{running=false;emergency=false;firmwareMode=false;firmware=null;s=fresh(val('tank',0,5000));message('تمت إعادة ضبط العملية.')};
-const stream=cyl(scene,.16,.16,1,M.water,-9,27,-12);stream.visible=false;
-function visuals(){const a=machineAngle();const pulley=parts.get('small');if(pulley.installed&&pulley!==drag?.p)pulley.g.rotation.y=a*2.5;for(const p of parts.values()){if(p.rot&&p.installed&&p!==drag?.p){const offset=p.home.clone().sub(center);offset.applyAxisAngle(V(0,1,0),a);p.g.position.copy(center).add(offset);p.g.rotation.y=a}}for(let i=0;i<6;i++){const h=s.vol[i]/500*15.7;waters[i].visible=h>.001;waters[i].scale.y=Math.max(.001,h);waters[i].position.y=h/2;caps[i].visible=s.capped[i]}const h=s.tank/5000*(5000/(17*17));reservoirWater.visible=h>.001;reservoirWater.scale.y=Math.max(.001,h);reservoirWater.position.y=.5+h/2;const filling=running&&s.flow>0&&!emergency;stream.visible=filling;if(filling){const i=firmwareMode?stationBottle(0):s.index%6,top=8.7+s.vol[i]/500*15.7,len=Math.max(.1,28.6-top);stream.scale.y=len;stream.position.y=28.6-len/2}capHead.position.y=firmwareMode&&running?30-2*Math.min(1,(firmware?.servoAngle||0)/90):running&&s.phase==='cap'&&s.index>=2?30-2*Math.sin(Math.PI*Math.min(1,s.elapsed/.8)):30;if(helper)helper.update()}
-let lastUI=0;function updateUI(){ $('quickRun').disabled=running||emergency; $('quickStatus').textContent=emergency?'إيقاف طارئ — RESET':s.fault?'توقف بسبب خطأ: '+s.fault:running?(firmwareMode?'الكود يعمل | '+s.capped.filter(Boolean).length+'/6 مغطاة':'الدورة الآلية تعمل'):s.done?'اكتملت الدورة':firmwareMode?'الكود متوقف':'جاهز للتجميع والتشغيل';const a=machineAngle()*180/Math.PI;$('tankRead').textContent=Math.round(s.tank);$('flowRead').textContent=running?s.flow.toFixed(1):'0';$('angleRead').textContent=(a%360).toFixed(1)+'°';$('countRead').textContent=s.capped.filter(Boolean).length;$('runState').textContent=emergency?'E-STOP latched':s.fault|| (s.done?'اكتملت الدورة':running?'RUN · '+s.phase+' · '+(s.index+1)+'/8':'STOP · '+s.phase);$('runState').className=s.fault||emergency?'bad':'good';$('start').disabled=running||emergency||s.done||!!s.fault;for(const id of ['target','rate','tank'])$(id).disabled=locked();lcdContext.fillStyle='#98c973';lcdContext.fillRect(0,0,512,192);lcdContext.font='29px monospace';lcdContext.fillStyle='#203821';[emergency?'EMERGENCY STOP':s.fault?'TANK EMPTY':s.done?'COMPLETE':running?'RUN '+s.phase.toUpperCase():'READY / STOP','TANK '+Math.round(s.tank)+' mL','BOTTLE '+(((s.index%6)+6)%6+1)+'  '+Math.round(s.vol[((s.index%6)+6)%6])+' mL','CAPPED '+s.capped.filter(Boolean).length+'/6'].forEach((line,i)=>lcdContext.fillText(line,14,36+i*43));lcdTexture.needsUpdate=true;const list=$('bottleRead');list.replaceChildren();for(let i=0;i<6;i++){const row=document.createElement('div');row.className='bottle';const id=document.createElement('span');id.textContent='B'+(i+1);const col=document.createElement('div'),bar=document.createElement('div'),fill=document.createElement('i');bar.className='bar';fill.style.width=s.vol[i]/500*100+'%';bar.append(fill);col.append(bar);const status=document.createElement('small');status.textContent=!present[i]?'Absent':s.capped[i]?'Capped':s.checked[i]?'Weight OK':'Not checked';col.append(status);const value=document.createElement('span');value.textContent=Math.round(s.vol[i])+' mL';row.append(id,col,value);list.append(row)}}
-let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;if(running){let remain=dt*Number($('speed').value);while(remain>1e-9&&!s.done&&!s.fault&&running){const d=Math.min(.05,remain);if(firmwareMode)firmwareTick(d);else tick(s,d,present,target,rate);remain-=d}if(s.done||s.fault){running=false;s.flow=0;message(s.fault||'اكتملت دورة التعبئة والوزن والتغطية.')}}visuals();wireGeometry();orbit.update();if(mode!=='wire'||wireView==='3d'){renderer.render(scene,camera);if(mode==='wire')draw3DPreview()}if(now-lastUI>150){updateUI();lastUI=now}}
-new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(w<2||h<2)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(view);
-
-const cadModels=[
- ['mega','Computing/SingleBoardComputers/Arduino/Arduino Mega/arduino-mega.stl','Charles Fox','flat',10.16,0x28678a],
- ['motor','Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm_with_connector.stl','Charles Fox','tall',5.5,0x48515b],
- ['small','Mechanical Parts/Pulleys/GT2_16T.stl','WladIMirG','flat',1.3,0xaebbc5],
- ['bearing','Mechanical Parts/Bearings/608ZZ_Ball_Bearing.stl','WladIMirG','flat',2.2,0xb8c4ce],
- ['buck','Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.stl','Charles Fox','flat',4.3,0x2378a6],
- ['lcd','Electronics Parts/Displays/LCD/lcd-4x20-backlight.stl','BERSERK','flat',9.8,0x245f43],
- ['enc','Electronics Parts/Rotatory encoders/rotatory-encoder.stl','hasecilu','tall',2.1,0x657582],
- ['capper','Electrical Parts/Servos/SG-90/Servo-SG90.stl','WladIMirG','tall',3.2,0x2456a5],
- ['bottle','Generic objects/plastic_bottle.stl','WladIMirG','tall',19.3,0xa8e1f9]
-];
-const loader=new STLLoader();let assetOK=0,assetFail=0,originalCAD=false;
-function oriented(geo,axis,size){
- geo.computeBoundingBox();let dim=geo.boundingBox.getSize(V(0,0,0)),dims=[dim.x,dim.y,dim.z];let axisIndex=axis==='flat'?dims.indexOf(Math.min(...dims)):dims.indexOf(Math.max(...dims));
- if(axisIndex===0)geo.rotateZ(Math.PI/2);if(axisIndex===2)geo.rotateX(-Math.PI/2);
- geo.computeBoundingBox();dim=geo.boundingBox.getSize(V(0,0,0));
- if(axis==='flat'&&dim.z>dim.x){geo.rotateY(Math.PI/2);geo.computeBoundingBox();dim=geo.boundingBox.getSize(V(0,0,0))}
- const scale=size/(axis==='flat'?Math.max(dim.x,dim.z):dim.y);geo.scale(scale,scale,scale);geo.computeBoundingBox();const b=geo.boundingBox,c=b.getCenter(V(0,0,0));geo.translate(-c.x,-b.min.y,-c.z);geo.computeVertexNormals();return geo;
-}
-function loadCAD(){
- for(const [id,path,author,axis,size,color] of cadModels){
-  const targets=id==='bottle'?Array.from({length:6},(_,i)=>parts.get('b'+i)):[parts.get(id)];
-  const url=assetRoot+path.split('/').map(encodeURIComponent).join('/');
-  for(const p of targets){p.assetPending=true;p.assetUrl='https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/'+path.split('/').map(encodeURIComponent).join('/');p.assetAuthor=author}
-  loader.load(url,geometry=>{
-   try{oriented(geometry,axis,size);
-    for(const p of targets){
-     const old=[...p.g.children];const m=id==='bottle'?M.glass:mat(color,.35,.45);
-     const model=new T.Mesh(geometry,m);model.castShadow=id!=='bottle';model.receiveShadow=true;
-     if(id==='capper'){model.position.set(4.55,31,0);model.rotation.z=Math.PI/2;model.position.y=31.8;}else model.position.y=id==='bottle'?0:id==='motor'?-2.1:id==='small'?-.325:id==='bearing'?.55:.13;
-     if(id==='lcd'){model.position.y=-.1;model.scale.set(.8,.8,.8)}
-     p.g.add(model);model.visible=originalCAD;model.userData.decorativeHidden=!originalCAD;p.cadMesh=model;p.schematicMeshes=[];
-     // Preserve operational surfaces and wiring terminals.
-     for(const o of old){if(id==='capper'||o.userData.port||o===waters[Number(p.id.slice(1))]||o===caps[Number(p.id.slice(1))]||(id==='lcd'&&o.material?.map===lcdTexture)||(id==='bearing'&&o.geometry?.type==='BoxGeometry'))continue;
-       p.schematicMeshes.push(o);o.visible=!originalCAD;o.userData.decorativeHidden=originalCAD;}
-     p.assetLoaded=true;p.assetPending=false;
-    }
-    assetOK++;
-   }catch(e){assetFail++;for(const p of targets)p.assetPending=false}
-   $('assetProgress').textContent=assetOK+' / '+cadModels.length+' نماذج CAD مستوردة · '+assetFail+' تعذر تحميلها';drawParts();
-  },undefined,()=>{assetFail++;for(const p of targets)p.assetPending=false;$('assetProgress').textContent=assetOK+' / '+cadModels.length+' نماذج CAD مستوردة · '+assetFail+' تعذر تحميلها';drawParts()});
- }
-}
-$('showWires').onclick=()=>{showWires=!showWires;$('showWires').classList.toggle('active',showWires);wireDirty=true};
-const portLabel=document.createElement('div');portLabel.className='port-label';view.append(portLabel);
-renderer.domElement.addEventListener('pointermove',ev=>{if(mode!=='wire'||wireView!=='3d'){portLabel.style.display='none';return}const key=pick3DPort(ev),rect=view.getBoundingClientRect();last3D={x:ev.clientX-rect.left,y:ev.clientY-rect.top};if(key){portLabel.style.display='block';portLabel.style.left=(last3D.x+12)+'px';portLabel.style.top=(last3D.y+12)+'px';portLabel.textContent=key;renderer.domElement.style.cursor='crosshair'}else{portLabel.style.display='none';renderer.domElement.style.cursor='grab'}draw3DPreview()});
-renderer.domElement.addEventListener('pointerleave',()=>{portLabel.style.display='none';renderer.domElement.style.cursor='';last3D=null;draw3DPreview()});
-function visibleBounds(group){group.updateWorldMatrix(true,true);const b=new T.Box3();group.traverseVisible(o=>{if(o.isMesh&&!o.userData.port){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox)b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b}function fitPart(p){const b=visibleBounds(p.g);if(!p.installed)b.union(b.clone().translate(p.home.clone().sub(p.g.position)));fitBounds(b,V(1,.75,1.15).normalize())}function allBounds(){const b=new T.Box3();for(const p of parts.values())if(p.g.visible)b.union(visibleBounds(p.g));return b}function fitAll(dir){fitBounds(allBounds(),dir||V(1,.75,1.15).normalize())}
-$('isoCam').onclick=()=>fitAll();$('topCam').onclick=()=>fitAll(V(0,1,.001));$('frontCam').onclick=()=>fitAll(V(0,.06,1));$('sideCam').onclick=()=>fitAll(V(1,.06,0));$('fitCam').onclick=()=>fitAll();$('zoomIn').onclick=()=>{camera.position.sub(orbit.target).multiplyScalar(.82).add(orbit.target);orbit.update()};$('zoomOut').onclick=()=>{camera.position.sub(orbit.target).multiplyScalar(1.22).add(orbit.target);orbit.update()};$('fullView').onclick=()=>{const main=document.querySelector('.main');if(document.fullscreenElement)document.exitFullscreen();else if(main.requestFullscreen)main.requestFullscreen().catch(()=>message('ملء الشاشة غير متاح'))};$('cadToggle').onclick=()=>{originalCAD=!originalCAD;$('cadToggle').classList.toggle('active',originalCAD);for(const p of parts.values())if(p.cadMesh){p.cadMesh.visible=originalCAD;p.cadMesh.userData.decorativeHidden=!originalCAD;for(const o of p.schematicMeshes){o.visible=!originalCAD;o.userData.decorativeHidden=originalCAD}}drawParts();message(originalCAD?'عرض ملفات STL الأصلية المستوردة، دون ألوان مصنّع.':'عرض المجسمات الملونة مع التفاصيل التشغيلية.')};
-function machineAngle(){return firmwareMode?(s.theta||0):angle(s)}
-function stationBottle(st){const k=Math.round(machineAngle()/(Math.PI/3));return ((k-st)%6+6)%6}
-function aligned(){return Math.abs(machineAngle()/(Math.PI/3)-Math.round(machineAngle()/(Math.PI/3)))<.05}
-function logSerial(str){const p=$('serial');p.textContent=(p.textContent+'\n'+str).slice(-7000);p.scrollTop=p.scrollHeight}
-const exampleSketch=
-'#include <Servo.h>\nServo capServo;\n\nvoid setup() {\n  pinMode(2, OUTPUT); // STEP\n  pinMode(3, OUTPUT); // DIR\n  pinMode(4, OUTPUT); // ENABLE (active LOW)\n  pinMode(5, OUTPUT); // pump\n  pinMode(6, OUTPUT); // valve\n  pinMode(22, INPUT); // bottle\n  capServo.attach(9);\n  capServo.write(0);\n  digitalWrite(4, LOW);\n  digitalWrite(3, HIGH);\n}\n\nvoid loop() {\n  capServo.write(90);\n  delay(800);\n  capServo.write(0);\n  if (digitalRead(22) == HIGH) {\n    digitalWrite(6, HIGH);\n    digitalWrite(5, HIGH);\n    delay(10000);\n    digitalWrite(5, LOW);\n    digitalWrite(6, LOW);\n    Serial.println("Filling finished");\n  }\n  for (int j = 0; j < 83; j++) {\n    digitalWrite(2, HIGH);\n    delayMicroseconds(3000);\n    digitalWrite(2, LOW);\n    delayMicroseconds(3000);\n  }\n  delay(1000);\n}';
-$('sketch').value=exampleSketch;
-function compileSketch(src){
- const clean=src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'').replace(/^\s*#include\s*<Servo\.h>\s*$/gm,'').replace(/\bServo\s+capServo\s*;/g,'');
- let i=0;const instructions=[];
- function ws(){while(/\s/.test(clean[i]||'')&&i<clean.length)i++}
- function match(re){ws();const m=re.exec(clean.slice(i));if(!m||m.index!==0)return null;i+=m[0].length;return m}
- function expect(re,msg){const m=match(re);if(!m)throw Error(msg+' near: '+clean.slice(i,i+70));return m}
- function block(out,depth=0){
-  if(depth>8)throw Error('Nesting too deep');expect(/^\{/,'Expected {');
-  while(true){ws();if(match(/^\}/))return;if(i>=clean.length)throw Error('Missing }');
-   let m;
-   if(m=match(/^for\s*\(\s*int\s+([A-Za-z_]\w*)\s*=\s*0\s*;\s*\1\s*<\s*(\d+)\s*;\s*\1\s*\+\+\s*\)/)){let n=+m[2];if(n>5000)throw Error('for limit: 5000');let body=[];block(body,depth+1);out.push({op:'repeat',n,body});continue}
-   if(m=match(/^if\s*\(\s*digitalRead\s*\(\s*(\d+)\s*\)\s*==\s*(HIGH|LOW)\s*\)/)){let body=[];block(body,depth+1);out.push({op:'if',pin:+m[1],value:m[2]==='HIGH'?1:0,body});continue}
-   if(m=match(/^capServo\.attach\s*\(\s*(9)\s*\)\s*;/)){out.push({op:'servoAttach',pin:9});continue}
-   if(m=match(/^capServo\.write\s*\(\s*(\d+)\s*\)\s*;/)){if(+m[1]>180)throw Error('Servo angle 0-180');out.push({op:'servo',value:+m[1]});continue}
-   if(m=match(/^pinMode\s*\(\s*(\d+)\s*,\s*(OUTPUT|INPUT|INPUT_PULLUP)\s*\)\s*;/)){out.push({op:'mode',pin:+m[1],value:m[2]});continue}
-   if(m=match(/^digitalWrite\s*\(\s*(\d+)\s*,\s*(HIGH|LOW|1|0)\s*\)\s*;/)){out.push({op:'write',pin:+m[1],value:/HIGH|1/.test(m[2])?1:0});continue}
-   if(m=match(/^(delayMicroseconds|delay)\s*\(\s*(\d+)\s*\)\s*;/)){out.push({op:'delay',seconds:+m[2]/(m[1]==='delay'?1000:1000000)});continue}
-   if(m=match(/^Serial\.println\s*\(\s*"([^"\n]*)"\s*\)\s*;/)){out.push({op:'log',text:m[1]});continue}
-   throw Error('Unsupported statement near: '+clean.slice(i,i+80));
-  }
- }
- const programs={};while(i<clean.length){ws();if(i>=clean.length)break;const m=expect(/^void\s+(setup|loop)\s*\(\s*\)/,'Expected void setup() or void loop()');if(programs[m[1]])throw Error('Duplicate function');programs[m[1]]=[];block(programs[m[1]])}
- if(!programs.setup||!programs.loop?.length)throw Error('setup and nonempty loop required');return programs;
-}
-function readPin(pin){
- if(pin===22)return aligned()&&present[stationBottle(0)]?1:0;
- if(pin===23)return s.tank>0?1:0;
- if(pin===24)return Math.abs(Math.sin(machineAngle()/2))<.01?1:0;
- return firmware?.pins[pin]||0;
-}
-function nextInstruction(f){
- for(let n=0;n<1000;n++){if(!f.stack.length){f.stack.push({body:f.program.loop,index:0,remaining:1})}
-  const top=f.stack[f.stack.length-1];if(top.index>=top.body.length){if(--top.remaining>0){top.index=0}else f.stack.pop();continue}
-  const ins=top.body[top.index++];if(ins.op==='repeat'){if(ins.n&&ins.body.length)f.stack.push({body:ins.body,index:0,remaining:ins.n});continue}if(ins.op==='if'){if(readPin(ins.pin)===ins.value&&ins.body.length)f.stack.push({body:ins.body,index:0,remaining:1});continue}return ins}
- throw Error('Program loop has no executable statements');
-}
-function writePin(pin,value){
- if(firmware.modes[pin]!=='OUTPUT')throw Error('D'+pin+' is not configured OUTPUT');
- const old=firmware.pins[pin]||0;firmware.pins[pin]=value;
- if(pin===2&&value&&!old&&!firmware.pins[4]){
-  if(firmware.pins[5]||firmware.pins[6]){s.fault='Interlock: movement while pump/valve enabled';return}
-  s.theta+=(firmware.pins[3]?1:-1)*2*Math.PI/500;firmware.capTime=0;
-  s.index=Math.round(s.theta/(Math.PI/3));
- }
-}
-function physicsCode(dt){
- s.flow=0;
- if(aligned()){const j=stationBottle(1);s.checked[j]=present[j]&&Math.abs(s.vol[j]-target)<=2;const k=stationBottle(2);if(firmware.servoAngle>=70&&present[k]&&s.checked[k]){firmware.capTime+=dt;if(firmware.capTime>=.75)s.capped[k]=true;}else firmware.capTime=0;}else firmware.capTime=0;
- if(!firmware.pins[5]||!firmware.pins[6])return;
- if(!aligned()||!present[stationBottle(0)]){s.fault='Interlock: no aligned bottle';return}
- const j=stationBottle(0);const q=Math.max(0,Math.min(rate*dt,500-s.vol[j],s.tank));s.vol[j]+=q;s.tank-=q;s.flow=dt>0?q/dt:0;
- if(s.tank<=1e-7){s.tank=0;s.fault='Tank empty';s.flow=0}
- if(s.vol[j]>=500-1e-7)s.vol[j]=500;
-}
-function firmwareTick(dt){
- const f=firmware;if(!f){running=false;return}let remain=dt,budget=2000;
- try{
- while(remain>1e-10&&budget-->0&&!s.fault){
-  if(f.wait>1e-10){const d=Math.min(remain,f.wait);physicsCode(d);f.wait-=d;remain-=d;continue}
-  const ins=nextInstruction(f);
-  if(ins.op==='delay')f.wait=ins.seconds;
-  if(ins.op==='mode')f.modes[ins.pin]=ins.value;
-  if(ins.op==='write')writePin(ins.pin,ins.value);
-  if(ins.op==='log')logSerial(ins.text);
-  if(ins.op==='servoAttach')f.servoAttached=true;
-  if(ins.op==='servo'){if(!f.servoAttached)throw Error('Attach servo first');f.servoAngle=ins.value;}
- }
- if(budget<=0)throw Error('Loop requires a delay; instruction budget exceeded');
- }catch(e){s.fault=e.message;logSerial('ERROR '+e.message);running=false}
-}
-function codeStart(programOverride=null){
- if(locked()||firmwareMode){message('RESET قبل تشغيل برنامج جديد.');return}
- const w=wireStats(),missing=[...parts.values()].filter(p=>p.essential&&!p.installed||/^b[0-5]$/.test(p.id)&&present[+p.id[1]]&&!p.installed);
- if(w.missing.length||w.wrong.length||missing.length){message('أكملي التركيب والتوصيلات أولًا.');return}
- try{
-  const program=programOverride||compileSketch($('sketch').value);target=val('target',50,500);rate=val('rate',5,100);s=fresh(val('tank',0,5000));s.theta=0;
-  firmware={program,stack:[{body:program.setup,index:0,remaining:1}],wait:0,pins:{4:1},modes:{},servoAngle:0,capTime:0,servoAttached:false};firmwareMode=true;running=true;s.phase='firmware';$('serial').textContent='Program started';setMode('view');message('الكود يتحكم الآن بالمحرك والمضخة والصمام.');
- }catch(e){logSerial('COMPILE ERROR: '+e.message)}
-}
-$('codeMode').onclick=()=>{$('editor').classList.toggle('open');$('codeMode').classList.toggle('active',$('editor').classList.contains('open'))};
-$('compile').onclick=()=>{try{compileSketch($('sketch').value);logSerial('Supported syntax: OK')}catch(e){logSerial('COMPILE ERROR: '+e.message)}};
-$('runCode').onclick=()=>codeStart();
-$('stopCode').onclick=()=>{if(firmwareMode){running=false;s.flow=0;logSerial('Stopped. RESET before another run.')}};
-$('exampleCode').onclick=()=>{$('sketch').value=exampleSketch};
-function quickRun(){
- if(running){message('أوقفي التشغيل أولًا قبل بدء دورة جديدة.');return}
- if(emergency){message('الإيقاف الطارئ مقفل. اضغطي RESET صراحةً قبل تشغيل الآلة.');return}
- let program;try{program=compileSketch($('sketch').value)}catch(e){$('editor').classList.add('open');$('codeMode').classList.add('active');logSerial('COMPILE ERROR: '+e.message);message('لم يبدأ التشغيل: صححي الكود أولًا.');$('quickStatus').textContent='خطأ في الكود';return}
- // Start a fresh batch; preserve the user sketch and configured tank/target/rate.
- running=false;firmwareMode=false;firmware=null;s=fresh(val('tank',0,5000));drag=null;orbit.enabled=true;
- present=Array(6).fill(true);[...$('presence').querySelectorAll('input')].forEach(c=>{c.checked=true});
- for(const p of parts.values()){install(p);p.g.visible=true}
- cancelDraft();wireUndo=[];for(const key of [...edges.keys()])removeWire(key);for(const e of required)addWire(...e);
- if(selected)selectPart(selected);drawParts();renderWires();wireDirty=true;showWires=true;$('showWires').classList.add('active');
- $('editor').classList.remove('open');$('codeMode').classList.remove('active');setMode('view');visuals();fitAll();
- codeStart(program);if(running){message('تم تركيب جميع القطع وتوصيل الدائرة وتشغيل الكود الحالي.');logSerial('Auto assembly and wiring: '+parts.size+' parts, '+required.length+' wires.');$('quickStatus').textContent='التركيب ✓ | التوصيل ✓ | الكود يعمل'}
-}
-$('quickRun').onclick=quickRun;
-
-/* Wiring workbench: a large, flat circuit editor synchronized with the 3D harness. */
-let wireLearning=false,wireView='2d',wireZoom=1,wireChoice='auto',wireBends=[],wireSelected=null,wireUndo=[],wirePointer=null,last3D=null,wireFilter=false;
-const positions=new Map(),svgNS='http://www.w3.org/2000/svg';
-const workspace=document.createElement('div');workspace.className='wiring-workbench';
-workspace.innerHTML='<div class="wiring-bar"><button id="wexpand">تكبير اللوحة</button><button id="wedit">تهيئة للتعديل</button><button id="wfilter">أسلاك المكون فقط</button><button id="w3switch">عرض 3D</button><button id="wcancel">إلغاء السلك Esc</button><button id="wdelete">حذف السلك Delete</button><button id="wundo">تراجع</button><select id="wcolor" aria-label="لون السلك"><option value="auto">لون تلقائي</option><option value="e74343">أحمر</option><option value="202b37">أسود</option><option value="277bd4">أزرق</option><option value="e0a521">أصفر</option><option value="18a66b">أخضر</option><option value="a65cce">بنفسجي</option></select><button id="wplus">+</button><button id="wminus">−</button><button id="wfit">احتواء الكل</button><select id="wjump" aria-label="الانتقال إلى مكون"><option value="">انتقال إلى مكون...</option></select></div><div id="wmessage" class="wiring-hint" role="status">اضغطي على طرف ثم طرف آخر. اضغطي على الفراغ لإضافة نقطة انحناء.</div><div class="wiring-scroll" id="wscroll"><svg id="wsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 1030" width="1250" height="1030" aria-label="Interactive circuit wiring board"><g id="ww"></g><g id="wc"></g><g id="wp"></g><g id="wd" pointer-events="none"></g></svg></div>';
-view.append(workspace);
-const boardSvg=$('wsvg'),cardsLayer=$('wc'),wiresLayer=$('ww'),pinsLayer=$('wp'),draftLayer=$('wd'),wscroll=$('wscroll');
-const preview3=document.createElementNS(svgNS,'svg');preview3.classList.add('wire-preview3d');preview3.setAttribute('width','100%');preview3.setAttribute('height','100%');view.append(preview3);
-function S(tag,attrs={},txt){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;return el}
-const W=1250,H=1030;
-const componentLayout={
- mega:[55,45,240],driver:[345,45,235],motor:[640,45,230],psu:[930,45,255],
- buck:[345,335,235],mos:[640,245,230],pump:[930,215,255],valve:[930,365,255],
- lcd:[55,505,240],flow:[345,510,235],photo:[640,465,230],level:[930,515,255],
- hall:[55,695,240],enc:[345,680,235],scale:[640,655,230],capper:[930,705,255],panel:[55,870,240]
-};
-const componentNames={mega:'Arduino Mega 2560',driver:'DRV8825',motor:'Stepper motor',psu:'12V DC supply',buck:'5V buck converter',mos:'MOSFET driver',pump:'Water pump',valve:'Solenoid valve',lcd:'LCD 20×4',flow:'Flow sensor',photo:'Photoelectric sensor',level:'Tank level',hall:'Hall sensor',enc:'Rotary encoder',scale:'Load cell / HX711',capper:'Servo actuator',panel:'HMI switches'};
-function netColor(p){return p.kind==='ground'?'#253444':p.kind==='power'?'#e24f38':'#e5a926'}
-function buildBoard(){
- cardsLayer.replaceChildren();pinsLayer.replaceChildren();positions.clear();
- for(const [id,[x,y,w]] of Object.entries(componentLayout)){
-  const names=pinSets[id][0],n=Math.ceil(names.length/2),h=Math.max(104,58+n*29),p=parts.get(id);
-  const card=S('g',{'data-component':id});card.append(S('rect',{x,y,width:w,height:h,rx:10,fill:'#ffffff',stroke:'#b7c9d6','stroke-width':1.6}));
-  card.setAttribute('pointer-events','none');card.append(S('path',{d:'M'+x+' '+(y+38)+' H'+(x+w),stroke:'#dce6ed','stroke-width':1.2}));card.append(S('text',{x:x+12,y:y+17,class:'wiring-card-title'},componentNames[id]||id));card.append(S('text',{x:x+12,y:y+30,class:'wiring-card-sub'},id==='mega'?'CONTROL BOARD':id==='psu'?'DC OUTPUT':id==='driver'?'MOTOR CONTROL':p.installed?'COMPONENT':'DETACHED'));
-  cardsLayer.append(card);
-  const opt=document.createElement('option');opt.value=id;opt.textContent=componentNames[id]||id;$('wjump').append(opt);
-  names.forEach((name,i)=>{
-   const left=i<n,px=left?x:x+w,py=y+54+(i%n)*29,key=id+'.'+name,port=ports.get(key);positions.set(key,{x:px,y:py,side:left?-1:1});
-   const g=S('g',{class:'wire-pin',tabindex:0,role:'button','aria-label':key,'aria-pressed':false,'data-pin':key});
-   g.append(S('title',{},key),S('rect',{class:'pin-target',x:left?px-12:px-w/2+6,y:py-13,width:w/2+6,height:26,rx:5}),S('circle',{cx:px,cy:py,r:14,fill:'transparent'}),S('circle',{class:'pin-core',cx:px,cy:py,r:6.5,fill:netColor(port)}),
-   S('circle',{class:'socket-rim',cx:px,cy:py,r:9.4,fill:netColor(port)}),
-   S('circle',{class:'socket-hole',cx:px,cy:py,r:5.8}),S('text',{x:px+(left?13:-13),y:py+4,'text-anchor':left?'start':'end'},name));
-   g.addEventListener('click',ev=>{ev.stopPropagation();chooseWirePin(key)});g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();chooseWirePin(key)}});pinsLayer.append(g);
-  });
- }
-}
-function boardPoint(ev){const p=boardSvg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(boardSvg.getScreenCTM().inverse())}
-function pathFor(a,b,bends=[]){const x1=a.x+(a.side||1)*19,x2=b.x+(b.side||-1)*19;if(bends.length){return 'M '+a.x+' '+a.y+' L '+x1+' '+a.y+' '+bends.map(p=>'L '+p.x+' '+p.y).join(' ')+' L '+x2+' '+b.y+' L '+b.x+' '+b.y}let middle=(x1+x2)/2;if(a.side===b.side)middle=a.side===1?Math.max(x1,x2)+24:Math.min(x1,x2)-24;return 'M '+a.x+' '+a.y+' L '+x1+' '+a.y+' L '+middle+' '+a.y+' L '+middle+' '+b.y+' L '+x2+' '+b.y+' L '+b.x+' '+b.y}
-function colorFor(e){return !e.valid?'#e23c55':'#'+e.color.toString(16).padStart(6,'0')}
-function updatePinHighlights(){for(const el of pinsLayer.children){const key=el.getAttribute('data-pin');el.classList.toggle('chosen',key===firstPort);el.setAttribute('aria-pressed',String(key===firstPort));el.classList.toggle('suggested',!!firstPort&&allowedWire(firstPort,key)&&!edges.has(edgeKey(firstPort,key)))}}
-function boardMessage(msg,alert=false){$('wmessage').textContent=msg;$('wmessage').classList.toggle('wire-edit-alert',alert);message(msg)}
-function refreshWireBoard(){if(!positions.size)return;wiresLayer.replaceChildren();for(const [key,e] of edges){const filterId=firstPort?.split('.')[0]||$('wjump').value;if(!wireLearning&&wireFilter&&filterId&&!e.a.startsWith(filterId+'.')&&!e.b.startsWith(filterId+'.')&&key!==wireSelected)continue;const a=positions.get(e.a),b=positions.get(e.b);if(!a||!b)continue;const d=pathFor(a,b,e.bends),g=S('g'),hit=S('path',{d,class:'wire-hit'}),line=S('path',{d,class:'wire-visible'+(key===wireSelected?' wire-route-selected':''),stroke:colorFor(e)});hit.addEventListener('click',ev=>{ev.stopPropagation();if(firstPort){if(!wireLearning){const p=boardPoint(ev);wireBends.push({x:p.x,y:p.y});drawDraft()}return}wireSelected=key;boardMessage('السلك المحدد: '+e.a+' ↔ '+e.b+' — Delete للحذف');refreshWireBoard()});g.append(hit,line);wiresLayer.append(g)}updatePinHighlights();$('wdelete').disabled=!wireSelected||locked();$('wundo').disabled=!wireUndo.length||locked();drawDraft()}
-function drawDraft(){draftLayer.replaceChildren();if(!firstPort||!wirePointer)return;const a=positions.get(firstPort);if(!a)return;const c=wireChoice==='auto'?'#1686a1':'#'+wireChoice;draftLayer.append(S('path',{d:pathFor(a,wirePointer,wireBends),stroke:c,'stroke-width':3,fill:'none','stroke-dasharray':'7 4','stroke-linecap':'round'}));for(const p of wireBends)draftLayer.append(S('circle',{cx:p.x,cy:p.y,r:4,fill:c}))}
-function cancelDraft(){firstPort=null;wireBends=[];wirePointer=null;wireSelected=null;if(typeof positions!=='undefined'&&positions.size){updatePinHighlights();drawDraft();draw3DPreview()}}
-function chooseWirePin(key){if(!editOK()){boardMessage('التعديل مقفل أثناء التشغيل أو بعده. اضغطي تهيئة للتعديل في الجانب الأيمن.',true);return}
- if(!parts.get(ports.get(key).id).installed){boardMessage('ركّبي المكون أولًا قبل توصيله.',true);return}
- if(!firstPort){firstPort=key;wireSelected=null;wireBends=[];wirePointer=positions.get(key);$('portA').value=key;const targets=[...ports.keys()].filter(k=>allowedWire(key,k)&&!edges.has(edgeKey(key,k)));boardMessage('من '+key+' — الأطراف المتوافقة: '+(targets.slice(0,5).join('، ')||'لا توجد أطراف جديدة')+(targets.length>5?' …':'')+' (بالأخضر).');refreshWireBoard();draw3DPreview();return}
- if(key===firstPort){cancelDraft();boardMessage('أُلغي السلك. اختاري طرف البداية.');refreshWireBoard();return}
- const a=firstPort,b=key;$('portB').value=b;
- if(edges.has(edgeKey(a,b))){boardMessage('هذا السلك موجود بالفعل. اختاري طرفًا آخر أو Esc.',true);return}
- const opt={bends:wireBends.map(p=>({...p}))};if(!wireLearning&&wireChoice!=='auto')opt.color=parseInt(wireChoice,16);
- if(addWire(a,b,opt)){wireUndo.push({op:'add',key:edgeKey(a,b)});cancelDraft();renderWires();boardMessage(allowedWire(a,b)?'تم توصيل '+a+' ↔ '+b+' حسب المخطط المرجعي.':'السلك باللون الأحمر: الطرفان غير متوافقين حسب المخطط المرجعي. اضغطي «تراجع» لتجربة فتحة أخرى.',!allowedWire(a,b))}
-}
-function deleteSelected(){if(!wireSelected||!editOK())return;const e=edges.get(wireSelected);if(!e)return;wireUndo.push({op:'remove',a:e.a,b:e.b,color:e.color,bends:e.bends});removeWire(wireSelected);wireSelected=null;renderWires();boardMessage('حُذف السلك المحدد.')}
-function undoWire(){if(!wireUndo.length||!editOK())return;const u=wireUndo.pop();if(u.op==='add')removeWire(u.key);else addWire(u.a,u.b,{color:u.color,bends:u.bends});wireSelected=null;renderWires();boardMessage('تم التراجع عن آخر تعديل.')}
-function zoomBoard(z){wireZoom=Math.min(2.2,Math.max(.45,z));boardSvg.setAttribute('width',W*wireZoom);boardSvg.setAttribute('height',H*wireZoom)}
-function fitBoard(){zoomBoard(Math.min(wscroll.clientWidth/W,wscroll.clientHeight/H));wscroll.scrollTo(0,0)}
-function syncWireMode(){
-$('wireLearn').classList.toggle('active',wireLearning);
-$('wireLearn').setAttribute('aria-pressed',String(wireLearning));
-workspace.classList.toggle('learn-wiring',wireLearning);
-if(mode!=='wire'||wireView!=='2d'){document.querySelector('.main').classList.remove('wire-expanded');$('wexpand').textContent='تكبير اللوحة'}workspace.classList.toggle('open',mode==='wire'&&wireView==='2d');$('wire2dToggle').classList.toggle('active',mode==='wire'&&wireView==='2d');$('wire3dToggle').classList.toggle('active',mode==='wire'&&wireView==='3d');preview3.style.display=mode==='wire'&&wireView==='3d'?'block':'none';if(mode==='wire'&&wireView==='2d'){refreshWireBoard();boardMessage(locked()?'التعديل مقفل. اضغطي تهيئة للتعديل.':(wireLearning?'اختاري الفتحة الأولى ثم الثانية. تظهر الفتحات المتوافقة بالأخضر.':'اضغطي على طرف ثم طرف آخر. انقري الفراغ لإضافة نقاط انحناء.'),locked());requestAnimationFrame(()=>{if(!wireOpened){zoomBoard(Math.max(.9,Math.min(1.25,wscroll.clientWidth/W)));wireOpened=true}})}}
-let wireOpened=false;
-function projectedPort(key){const p=ports.get(key);if(!p)return null;const v=p.o.getWorldPosition(V(0,0,0)).project(camera);if(v.z< -1||v.z>1)return null;return {x:(v.x+1)*view.clientWidth/2,y:(1-v.y)*view.clientHeight/2,z:v.z}}
-function pick3DPort(ev){const r=view.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,dist=17;for(const p of ports.values()){if(!p.o.visible||!parts.get(p.id).g.visible)continue;const q=projectedPort(p.key);if(!q)continue;const d=Math.hypot(x-q.x,y-q.y);if(d<dist){dist=d;best=p.key}}return best}
-function draw3DPreview(){preview3.replaceChildren();if(mode!=='wire'||wireView!=='3d'||!firstPort||!last3D)return;const a=projectedPort(firstPort);if(!a)return;preview3.append(S('line',{x1:a.x,y1:a.y,x2:last3D.x,y2:last3D.y,stroke:'#1686a1','stroke-width':3,'stroke-dasharray':'7 4'}),S('circle',{cx:a.x,cy:a.y,r:7,fill:'none',stroke:'#1686a1','stroke-width':2}))}
-boardSvg.addEventListener('pointermove',ev=>{if(firstPort){const p=boardPoint(ev);wirePointer={x:p.x,y:p.y,side:-1};drawDraft()}});
-boardSvg.addEventListener('click',ev=>{if(firstPort){if(wireLearning)return;const p=boardPoint(ev);wireBends.push({x:p.x,y:p.y});drawDraft();boardMessage('أضيفت نقطة انحناء. اختاري الطرف النهائي أو Esc.')}else{wireSelected=null;refreshWireBoard()}});
-$('wcancel').onclick=()=>{cancelDraft();refreshWireBoard();boardMessage('اختاري طرف البداية.')};$('wdelete').onclick=deleteSelected;$('wundo').onclick=undoWire;$('wcolor').onchange=()=>{wireChoice=$('wcolor').value;drawDraft()};
-$('wplus').onclick=()=>zoomBoard(wireZoom*1.2);$('wminus').onclick=()=>zoomBoard(wireZoom/1.2);$('wfit').onclick=fitBoard;
-$('wjump').onchange=()=>{const pos=componentLayout[$('wjump').value];if(pos)wscroll.scrollTo({left:Math.max(0,pos[0]*wireZoom-30),top:Math.max(0,pos[1]*wireZoom-30),behavior:'smooth'});refreshWireBoard()};
-$('wexpand').onclick=()=>{const main=document.querySelector('.main'),expanded=main.classList.toggle('wire-expanded');$('wexpand').textContent=expanded?'استعادة العرض':'تكبير اللوحة';if(expanded)requestAnimationFrame(()=>{zoomBoard(Math.max(.95,Math.min(1.25,wscroll.clientWidth/W)))});};$('wfilter').onclick=()=>{wireFilter=!wireFilter;$('wfilter').classList.toggle('wire-filter-active',wireFilter);refreshWireBoard();boardMessage(wireFilter?'تظهر أسلاك المكون المحدد فقط. اختاري مكونًا من قائمة الانتقال.':'تظهر جميع الأسلاك.')};$('wedit').onclick=()=>$('unlockWire').click();$('wireLearn').onclick=()=>{wireView='2d';setMode('wire',true)};
-$('w3switch').onclick=()=>{wireView='3d';setMode('wire',wireLearning)};$('wire3dToggle').onclick=()=>{wireView='3d';setMode('wire')};$('wire2dToggle').onclick=()=>{wireView='2d';setMode('wire')};
-$('unlockWire').onclick=()=>{if(emergency){boardMessage('أعيدي ضبط الإيقاف الطارئ بزر RESET أولًا.',true);return}running=false;firmwareMode=false;firmware=null;s=fresh(val('tank',0,5000));cancelDraft();wireView='2d';setMode('wire',wireLearning);updateUI();boardMessage('توقفت الدورة وأصبحت الأسلاك قابلة للتعديل؛ لم نحذف أي توصيل.')};
-document.addEventListener('keydown',ev=>{if(mode!=='wire'||/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;if(ev.key==='Escape'){if(!firstPort&&document.querySelector('.main').classList.contains('wire-expanded')){$('wexpand').click();return}cancelDraft();refreshWireBoard();boardMessage('أُلغي السلك الجاري.')}if(ev.key==='Delete'&&wireSelected){ev.preventDefault();deleteSelected()}if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();undoWire()}});
-buildBoard();
-
-loadCAD();
-
-drawParts();renderWires();updateUI();setMode('view');requestAnimationFrame(()=>{fitAll();requestAnimationFrame(frame)});
-<\/script>
-
-<script type="module">
-import { calculateMechanicalDesign } from './process.mjs';
-
-const calc$ = id => document.getElementById(id);
-const presets = {
-  can330: {containerHeightMm:115,topDiameterMm:66,bottomDiameterMm:66,tareMassG:15,fillVolumeMl:330},
-  can500: {containerHeightMm:168,topDiameterMm:66,bottomDiameterMm:66,tareMassG:24,fillVolumeMl:500},
-  paperCup: {containerHeightMm:90,topDiameterMm:80,bottomDiameterMm:55,tareMassG:8,fillVolumeMl:200},
-  teaCup: {containerHeightMm:85,topDiameterMm:70,bottomDiameterMm:48,tareMassG:150,fillVolumeMl:150}
-};
-const read = id => Number(calc$(id).value);
-const put = (id, value) => { calc$(id).textContent = value; };
-const fmt = (value, digits=1) => Number(value).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
-const allCalcInputs = [...document.querySelectorAll('#calculatorPage input, #calculatorPage select')];
-
-function applyPreset(name) {
-  const preset = presets[name];
-  if (!preset) return;
-  for (const [id,value] of Object.entries(preset)) calc$(id).value = value;
-  renderCalculations();
-}
-function readDesign() {
+function getCycleState({cycle,t,fill,n,B}, elapsed) {
+  const index = Math.min(B - 1, Math.floor(elapsed / cycle));
+  const seconds = elapsed - index * cycle;
+  const progress = Math.min(1, seconds / t);
+  const rotation = progress < 0.5
+    ? 2 * progress ** 2
+    : 1 - 2 * (1 - progress) ** 2;
   return {
-    mode: calc$('machineMode').value,
-    containerHeightMm: read('containerHeightMm'),
-    topDiameterMm: read('topDiameterMm'),
-    bottomDiameterMm: read('bottomDiameterMm'),
-    tareMassG: read('tareMassG'),
-    fillVolumeMl: read('fillVolumeMl'),
-    fluidDensityGml: read('fluidDensityGml'),
-    gapMm: read('gapMm'),
-    sideClearanceMm: read('sideClearanceMm'),
-    nozzleClearanceMm: read('nozzleClearanceMm'),
-    positions: read('positions'),
-    tableMassKg: read('tableMassKg'),
-    frictionTorqueNm: read('frictionTorqueNm'),
-    indexTimeS: read('indexTimeS'),
-    edgeMarginMm: read('edgeMarginMm'),
-    containersOnLine: read('containersOnLine'),
-    beltMassKg: read('beltMassKg'),
-    resistanceCoeff: read('resistanceCoeff'),
-    slopeDeg: read('slopeDeg'),
-    beltSpeedMps: read('beltSpeedMps'),
-    accelerationTimeS: read('accelerationTimeS'),
-    centerDistanceMm: read('centerDistanceMm'),
-    drivePulleyDiameterMm: read('drivePulleyDiameterMm'),
-    drivenPulleyDiameterMm: read('drivenPulleyDiameterMm'),
-    stepsPerRev: read('stepsPerRev'),
-    microsteps: read('microsteps'),
-    driveEfficiency: read('driveEfficiency'),
-    safetyFactor: read('safetyFactor')
+    index, seconds, angle: rotation * 2 * Math.PI / n,
+    fillLevel: Math.max(0, Math.min(1, (seconds - t) / fill)),
+    flowing: seconds >= t && elapsed < B * cycle
   };
 }
-function renderCalculations() {
-  const mode = calc$('machineMode').value;
-  calc$('rotaryFields').hidden = mode !== 'rotary';
-  calc$('linearFields').hidden = mode !== 'linear';
-  const result = calculateMechanicalDesign(readDesign());
-  put('containerMassRead',fmt(result.containerMassKg,3)+' kg');
-  put('pulleyRatioRead',fmt(result.pulleyRatio,2)+' : 1');
-  put('resultBeltLength',fmt(result.beltLengthMm,1));
-  put('resultBeltWidth',fmt(result.beltWidthMm,0));
-  put('resultPitch',fmt(result.pitchMm,1));
-  put('resultNozzle',fmt(result.nozzleHeightMm,1));
-  put('resultMotorTorque',fmt(result.motorTorqueDesignNm,3));
-  put('resultPulses',fmt(result.pulsesRounded,0));
-  put('resultMotorRpm',fmt(result.motorRpm,1));
-  if (mode === 'rotary') {
-    put('resultIndexAngleLabel','زاوية انتقال المنصة');
-    put('resultIndexAngle',fmt(result.actualIndexAngleDeg,2)+'°');
-    put('resultIndexAngleCaption','درجة بعد تقريب نبضات المحرك');
-  } else {
-    put('resultIndexAngleLabel','سرعة السير');
-    put('resultIndexAngle',fmt(result.beltSpeedMps,2));
-    put('resultIndexAngleCaption','m/s');
-  }
-  put('resultTravel',fmt(result.travelPerIndexMm,1));
-  put('resultRatio',fmt(result.pulleyRatio,2)+' : 1');
-  put('resultOutputTorque',fmt(result.outputTorqueNm,3));
-  put('resultLoad',fmt(mode === 'rotary' ? result.totalContainerLoadKg : result.massKg,2));
-  put('resultLoadCaption',mode === 'rotary' ? 'kg · كتلة العبوات فقط، دون المنصة' : 'kg · العبوات مع السير المتحرك');
-  put('resultMotorType',result.motorRecommendation);
-  put('resultDriver',result.driverRecommendation);
-  if (mode === 'rotary') {
-    put('resultPulseCaption','نبضة لكل انتقال بين موقعين');
-    put('resultTravelCaption','mm على مسار مراكز العبوات');
-    put('resultGeometryLabel','قطر المنصة المقترح');
-    put('resultGeometry',fmt(result.tableDiameterMm,0));
-    put('resultGeometryCaption','mm · مع هامش الحافة');
-    put('torqueFormulaTitle','عزم محرك المنصة الدوارة');
-    put('torqueFormula','Tmotor = SF × (J × α + Tf) / (ratio × η)');
-    put('torqueFormulaText','J عطالة المنصة والعبوات، وα التسارع الزاوي، وTf احتكاك المحور.');
-    put('stepsFormula','Pulses = steps/rev × microsteps × ratio ÷ positions');
-  } else {
-    put('resultPulseCaption','نبضة لكل خطوة عبوة واحدة');
-    put('resultTravelCaption','mm · خطوة السير لكل عبوة');
-    put('resultGeometryLabel','قوة السحب المطلوبة');
-    put('resultGeometry',fmt(Math.abs(result.forceN),1));
-    put('resultGeometryCaption','N · مقدار قوة السحب');
-    put('torqueFormulaTitle','عزم محرك السير الخطي');
-    put('torqueFormula','Tmotor = SF × |F × r| / (ratio × η)');
-    put('torqueFormulaText','F مقاومة الحركة والتسارع والميل، وr نصف قطر بكرة القيادة.');
-    put('stepsFormula','Pulses = pitch ÷ (π × pulley diameter) × steps/rev × microsteps × ratio');
-  }
-  const list = calc$('calcWarnings');
-  list.replaceChildren();
-  for (const warning of result.warnings) {
-    const li = document.createElement('li');
-    li.textContent = warning;
-    list.append(li);
-  }
+
+function drawSimulation(view, state) {
+  view.table.rotation.y = state.angle - view.pitch;
+  view.jet.visible = state.flowing;
+  view.bottles.forEach((bottle, slot) => {
+    const distanceFromNozzle = (view.bottles.length - slot) % view.bottles.length;
+    const fraction = slot === 0 ? state.fillLevel : Number(distanceFromNozzle <= state.index);
+    bottle.liquid.visible = fraction > 0;
+    bottle.liquid.scale.y = Math.max(.001, fraction);
+    bottle.liquid.position.y = .04 + fraction * bottle.fillHeight / 2;
+  });
+  view.render();
 }
-function showTab(tab) {
-  const calculator = tab === 'calculator';
-  calc$('machineLayout').classList.toggle('app-hidden',calculator);
-  calc$('calculatorPage').classList.toggle('open',calculator);
-  calc$('calculatorPage').setAttribute('aria-hidden',String(!calculator));
-  calc$('tabMachine').classList.toggle('active',!calculator);
-  calc$('tabCalculator').classList.toggle('active',calculator);
-  if (!calculator) window.dispatchEvent(new Event('resize'));
-  else renderCalculations();
-}
-calc$('tabMachine').addEventListener('click',()=>showTab('machine'));
-calc$('tabCalculator').addEventListener('click',()=>showTab('calculator'));
-calc$('containerPreset').addEventListener('change',event=>applyPreset(event.target.value));
-calc$('machineMode').addEventListener('change',renderCalculations);
-const containerGeometryInputs = new Set(['containerHeightMm','topDiameterMm','bottomDiameterMm','tareMassG','fillVolumeMl']);
-for (const input of allCalcInputs) {
-  if (input.id !== 'containerPreset' && input.id !== 'machineMode') {
-    input.addEventListener('input',()=>{
-      if (containerGeometryInputs.has(input.id)) calc$('containerPreset').value='custom';
-      renderCalculations();
+
+async function init3D() {
+  const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const host = $('viewport');
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xe9efed);
+  const camera = new T.PerspectiveCamera(37, 1, .1, 100);
+  camera.position.set(7, 5.3, 8);
+  camera.lookAt(0, .95, 0);
+  const renderer = new T.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  host.append(renderer.domElement);
+  scene.add(new T.HemisphereLight(0xf6ffff,0x647573,2.4));
+  for (const [x,y,z,intensity] of [[4,8,4,3],[-4,5,-3,2]]) {
+    const light = new T.DirectionalLight(0xffffff,intensity);
+    light.position.set(x,y,z);
+    light.castShadow = x>0;
+    light.shadow.mapSize.set(2048,2048);
+    light.shadow.normalBias = .025;
+    scene.add(light);
+  }
+  const material = (color,metalness=.1,roughness=.35) =>
+    new T.MeshStandardMaterial({color,metalness,roughness});
+  const steel=material(0xcbd6d8,.46), rubber=material(0x172c30);
+  const motor=material(0x244f51,.33), water=material(0x72bfc5,.08,.19);
+  const pet=new T.MeshPhysicalMaterial({color:0xdaf6fa,transparent:true,opacity:.27,roughness:.14,side:T.DoubleSide,depthWrite:false});
+  const add=(parent,geometry,mat,x,y,z)=>{
+    const mesh=new T.Mesh(geometry,mat);
+    mesh.position.set(x,y,z);
+    mesh.castShadow=mat!==pet;
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const box=(parent,w,h,d,mat,x,y,z)=>add(parent,new T.BoxGeometry(w,h,d),mat,x,y,z);
+  const cylinder=(parent,r,h,mat,x,y,z)=>add(parent,new T.CylinderGeometry(r,r,h,64),mat,x,y,z);
+  box(scene,200,.1,200,material(0xadbcb7,0,.78),0,-.05,0);
+  let machine;
+  const render=()=>{
+    if(!host.clientWidth)return;
+    renderer.setSize(host.clientWidth,host.clientHeight,false);
+    camera.aspect=host.clientWidth/host.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.render(scene,camera);
+  };
+  preview={render,capture(focus) {
+    camera.zoom = focus===2 ? 1.85 : focus===1 ? 1.27 : 1;
+    camera.lookAt(0, focus===2 ? .68 : .95, 0);
+    render();
+    const image = renderer.domElement.toDataURL();
+    camera.zoom = 1;
+    camera.lookAt(0,.95,0);
+    render();
+    return image;
+  },rebuild(configuration) {
+    if(machine){
+      machine.traverse(object=>object.geometry?.dispose());
+      scene.remove(machine);
+    }
+    machine=new T.Group();
+    scene.add(machine);
+    const {n,k}=configuration;
+    const bottleRadius=[.112,.126,.158,.182][k];
+    const height=[.49,.59,.78,.83][k];
+    const radius=Math.max(.77,(2*bottleRadius+.08)/(2*Math.sin(Math.PI/n)));
+    const outer=radius+bottleRadius+.1;
+    const deck=1.22;
+    for(const x of [-outer,outer])for(const z of [-.62,.62]){
+      box(machine,.095,deck,.095,steel,x,deck/2,z);
+      cylinder(machine,.11,.065,rubber,x,.035,z);
+    }
+    box(machine,2*outer,.12,1.31,steel,0,.63,0);
+    cylinder(machine,.33,.62,motor,0,.92,0);
+    for(let i=0;i<9;i++)cylinder(machine,.34,.024,steel,0,.7+i*.046,0);
+    box(machine,6.3,.14,.58,steel,0,deck,-.3);
+    box(machine,6.22,.045,.51,rubber,0,deck+.085,-.3);
+    for(let i=0;i<49;i++)box(machine,.009,.01,.5,steel,-3.08+i*.128,deck+.11,-.3);
+    for(const x of [-2.85,2.85])box(machine,.085,deck,.085,steel,x,deck/2,-.3);
+    const table=new T.Group();
+    machine.add(table);
+    table.position.y=deck+.13;
+    cylinder(table,outer,.13,steel,0,-.03,0);
+    cylinder(table,.24,.13,rubber,0,.035,0);
+    const pitch=2*Math.PI/n;
+    const bottles=Array.from({length:n},(_,i)=>{
+      const angle=i*pitch;
+      const bottle=new T.Group();
+      bottle.position.set(radius*Math.sin(angle),.038,radius*Math.cos(angle));
+      table.add(bottle);
+      const profile=[[.78,0],[.98,.045],[1,.1],[.98,.18],[1,.21],[1,.68],[.95,.73],[.65,.83],[.36,.90],[.36,.99],[.39,1],[.32,1]]
+        .map(([r,y])=>new T.Vector2(r*bottleRadius,y*height));
+      add(bottle,new T.LatheGeometry(profile,48),pet,0,0,0);
+      const fillHeight=height*.7;
+      const liquid=cylinder(bottle,bottleRadius*.9,fillHeight,water,0,0,0);
+      liquid.visible=false;
+      return {liquid,fillHeight};
     });
-    input.addEventListener('change',renderCalculations);
-  }
+    const nozzleY=deck+.17+height+.1;
+    box(machine,.12,nozzleY-.2,.12,steel,outer,.5*(nozzleY-.2)+.2,radius);
+    box(machine,outer+.12,.10,.12,steel,outer/2,nozzleY+.08,radius);
+    cylinder(machine,.043,.18,steel,0,nozzleY,radius);
+    const jet=cylinder(machine,.012,.11,water,0,nozzleY-.14,radius);
+    jet.visible=false;
+    Object.assign(preview,{table,bottles,jet,pitch});
+    render();
+  }};
+  host.hidden=false;
+  $('drawing').hidden=true;
+  new ResizeObserver(render).observe(host);
+  if(model) preview.rebuild(model);
 }
-calc$('calcReset').addEventListener('click',()=>{
-  calc$('containerPreset').value='can330';
-  calc$('machineMode').value='rotary';
-  const defaults = {
-    gapMm:10,sideClearanceMm:20,nozzleClearanceMm:15,positions:6,tableMassKg:3,
-    frictionTorqueNm:0.15,indexTimeS:1,edgeMarginMm:20,containersOnLine:6,
-    beltMassKg:1,resistanceCoeff:0.05,slopeDeg:0,beltSpeedMps:0.1,
-    accelerationTimeS:0.5,centerDistanceMm:100,drivePulleyDiameterMm:16,
-    drivenPulleyDiameterMm:40,stepsPerRev:200,microsteps:16,driveEfficiency:0.9,safetyFactor:2,
-    fluidDensityGml:1
-  };
-  for (const [id,value] of Object.entries(defaults)) calc$(id).value=value;
-  applyPreset('can330');
-});
-renderCalculations();
-<\/script>
-</body></html></script></html>
+calculate();
+$('code').textContent = getCycleState.toString() + '\n\n' + drawSimulation.toString();
+init3D().catch(error => console.warn("3D preview unavailable", error));
+</script></html>
