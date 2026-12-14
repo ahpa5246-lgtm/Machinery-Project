@@ -9,13 +9,13 @@ main{max-width:1800px;margin:auto;padding:2.4vw 3%}h1,h2,h3,p{margin:0}h1{font-s
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{header,button,#intro,footer{display:none!important}.grid{display:block}aside,article{break-inside:avoid}.hero,.hero small{color:black}.scene{max-width:450px;margin:auto}}
 .grid>*{min-width:0}#art svg,#art img{max-height:65vh;width:100%;object-fit:contain;border-radius:24px}button:disabled{opacity:.54;cursor:default}.data .row{flex-wrap:wrap}.hero{overflow-wrap:anywhere}#cost{font-size:22px;color:var(--g)}@media(max-width:850px){#slide{flex-shrink:0}#intro footer{position:sticky;bottom:0;background:white}} 
-#viewport{width:100%;aspect-ratio:1.5}#viewport canvas{display:block;width:100%;height:100%}pre{overflow:auto;padding:16px;background:#102e29;color:#cdf4df;border-radius:12px;font-size:13px}#drawing svg{max-height:400px}.console{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;flex-wrap:wrap}.hmi{background:#102927;color:#c6f5e3;border:5px solid #40504c;border-radius:10px;padding:7px 12px;font:14px/1.5 monospace;flex:1;min-width:190px}.hmi small{color:#94d9be}#estop{background:#c72930;color:white;border:3px solid #ffc940;margin-bottom:4px}#estop[aria-pressed=true]{background:#801719}fieldset{margin:18px 0;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}legend{padding:0 6px;color:var(--g);font-size:14px;font-weight:700}fieldset p,#purpose{font-size:15px;margin-top:8px}.grid{grid-template-columns:minmax(220px,1fr) minmax(490px,2.85fr) minmax(270px,1.18fr)}#drawing svg{max-height:570px}#viewport{aspect-ratio:1.43}.scene{background:radial-gradient(ellipse at center,#fff 5%,#e2edeb 80%)}html[lang=ar] aside,html[lang=ar] .pad,html[lang=ar] #slide>div:first-child{direction:rtl}html[lang=ar] pre,html[lang=ar] .hmi{direction:ltr}.scene-shot{overflow:hidden;border-radius:24px;background:#e6eeeb}.scene-shot svg,.scene-shot img{display:block;width:100%;animation:camera 12s ease-out both;transform-origin:55% 57%}@keyframes camera{from{transform:scale(1.02) translate(-1.2%,1%)}to{transform:scale(1.13) translate(1%,-.8%)}}@media(max-width:1040px){.grid{grid-template-columns:1fr 1fr}.grid article{grid-row:2;grid-column:1/-1}}@media(max-width:650px){.grid{grid-template-columns:1fr}.grid article{grid-row:auto;grid-column:auto}}</style>
+#viewport{width:100%;aspect-ratio:1.5}#viewport canvas{display:block;width:100%;height:100%}pre{overflow:auto;padding:16px;background:#102e29;color:#cdf4df;border-radius:12px;font-size:13px}#drawing svg{max-height:400px}.console{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;flex-wrap:wrap}.hmi{background:#102927;color:#c6f5e3;border:5px solid #40504c;border-radius:10px;padding:7px 12px;font:14px/1.5 monospace;flex:1;min-width:190px}.hmi small{color:#94d9be}#estop{background:#c72930;color:white;border:3px solid #ffc940;margin-bottom:4px}#estop[aria-pressed=true]{background:#801719}fieldset{margin:18px 0;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}legend{padding:0 6px;color:var(--g);font-size:14px;font-weight:700}fieldset p,#purpose{font-size:15px;margin-top:8px}.grid{grid-template-columns:minmax(220px,1fr) minmax(490px,2.85fr) minmax(270px,1.18fr)}#drawing svg{max-height:570px}#viewport{aspect-ratio:1.43}.scene{background:radial-gradient(ellipse at center,#fff 5%,#e2edeb 80%)}html[lang=ar] aside,html[lang=ar] .pad,html[lang=ar] #slide>div:first-child{direction:rtl}html[lang=ar] pre,html[lang=ar] .hmi{direction:ltr}.scene-shot{overflow:hidden;border-radius:24px;background:#e6eeeb}.scene-shot svg,.scene-shot img{display:block;width:100%;animation:camera 12s ease-out both;transform-origin:55% 57%}@keyframes camera{from{transform:scale(1.02) translate(-1.2%,1%)}to{transform:scale(1.13) translate(1%,-.8%)}}@media(max-width:1040px){.grid{grid-template-columns:1fr 1fr}.grid article{grid-row:2;grid-column:1/-1}}@media(max-width:650px){.grid{grid-template-columns:1fr}.grid article{grid-row:auto;grid-column:auto}}.grid{grid-template-columns:minmax(205px,1fr) minmax(0,3.5fr) minmax(255px,1.13fr)}.scene-actions{display:flex;gap:8px;flex-wrap:wrap}#drawing svg{max-height:none;aspect-ratio:auto}#viewport{aspect-ratio:1.52}.scene.expanded{position:fixed;inset:1.5vh 1vw;z-index:4;overflow:auto;border:1px solid var(--line);border-radius:20px;box-shadow:0 0 0 3vw #092b2ad9}.scene.expanded #viewport,.scene.expanded #drawing svg{width:100%;height:min(75vh,65vw);min-height:200px}.scene.expanded #drawing svg{max-width:none}@media(max-width:1040px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:650px){.grid{grid-template-columns:1fr}}</style>
 <header><div class="brand"></div><nav><button onclick="startPresentation()"><img alt="" class="icon" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/presentation.svg">Play presentation</button><button id="locale" type="button">العربية</button><button class="go" onclick="print()"><img alt="" class="icon" style="filter:invert(1)" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/printer.svg">Print report</button></nav></header>
 <main id="app"><small>Mechatronics &nbsp; / &nbsp; Design studio</small><h1>Rotary filling line</h1><p id="purpose">Size a single-nozzle line, compare its ideal throughput with your target, and check whether the table drive can keep up.</p>
 <div class="grid">
 <aside><h2>Performance</h2><div id="results" aria-live="polite"></div><details><summary>Show calculations</summary><div id="math"></div></details><details id="beltLab"><summary id="beltTitle"></summary><p id="beltLead"></p><fieldset><legend id="beltReadings"></legend><div id="beltInputs"></div></fieldset><fieldset><legend id="beltDrive"></legend><div id="beltSetup"></div></fieldset><button type="button" id="beltDemo"></button><div id="beltResult" aria-live="polite"></div></details>
 <details><summary>Engineering references</summary><a href="https://www.orientalmotor.com/motor-sizing/indexTable-sizing.html" target="_blank">Index table sizing ↗</a><a href="https://www.orientalmotor.com/motor-sizing/beltConveyor-sizing.html" target="_blank">Belt drive sizing ↗</a><a href="https://www.rexnord.com/contentitems/techlibrary/documents/fte5-083_a4_productsheet" target="_blank">Beverage transport ↗</a></details></aside>
-<article><div class="scene"><div class="row"><small id="caption"></small><button id="play">▶ Run cycle</button></div><div id="drawing"></div><div id="viewport" hidden></div><div class="console">
+<article><div class="scene" id="machineScene"><div class="row"><small id="caption"></small><div class="scene-actions"><button type="button" id="expandMachine" aria-pressed="false">Enlarge machine</button><button id="play">▶ Run cycle</button></div></div><div id="drawing"></div><div id="viewport" hidden></div><div class="console">
 <div class="hmi"><small>OPERATOR DISPLAY</small><div id="telemetry" aria-live="off">Ready</div></div>
 <div><button type="button" id="estop" aria-pressed="false">Emergency stop</button><button type="button" id="ack" disabled>Reset stop</button></div></div><div id="status" style="padding:0 20px 18px"></div></div>
 <div class="pad"><details id="source"><summary>Simulation code</summary><p>Live JavaScript used to calculate the phase and drive the 3D scene.</p><pre><code id="code"></code></pre></details><div class="row"><h2>Project equipment</h2><strong id="cost"></strong></div><p>Estimated parts budget · USD</p><div id="parts"></div>
@@ -52,6 +52,15 @@ function localize(root) {
     node.data=lexicon.reduce((text,[en,arabic])=>text.replaceAll(en,arabic),node.data);
   }
 }
+const machineExpand=$('expandMachine');
+function setMachineExpanded(expanded) {
+  $('machineScene').classList.toggle('expanded',expanded);
+  machineExpand.setAttribute('aria-pressed',expanded);
+  machineExpand.textContent=ar?(expanded?'تصغير المشهد':'تكبير المشهد'):(expanded?'Exit enlarged view':'Enlarge machine');
+}
+machineExpand.onclick=()=>setMachineExpanded(!($('machineScene').classList.contains('expanded')));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')setMachineExpanded(false)});
+setMachineExpanded(false);
 const put=(id,s)=>{
   $(id).innerHTML=s;
   if(ar && !['drawing','art'].includes(id)) localize($(id));
@@ -72,7 +81,7 @@ ${repeat(3,j=>`<path d="M-17 ${-8-j*5}q17 5 34 0" fill="none" stroke="#508f90" o
 <path d="M-18-48Q0-44 18-48V-24Q0-20-18-24Z" fill="${green}"/><path d="M0-42q-11 13 0 13t0-13" fill="white"/>
 ${i<0?tube(-10,-83,20,9,green):''}</g>`}
 const points=Array.from({length:n},(_,i)=>{let a=i*2*Math.PI/n;return [350+177*Math.sin(a),298-70*Math.cos(a),i]}).sort((a,b)=>a[1]-b[1]);
-return `<svg viewBox="${focus===2?'192 320 360 245':focus===1?'70 96 550 414':'0 0 700 545'}" role="img" aria-label="Rotary water filling table with infeed conveyor, nozzle and geared drive"><defs>
+return `<svg viewBox="${focus===2?'192 320 360 245':focus===1?'70 96 550 414':'20 48 662 461'}" role="img" aria-label="Rotary water filling table with infeed conveyor, nozzle and geared drive"><defs>
 ${grad('s','536766 98aeac e9f2f2 ffffff c4d4d4 788e90 405957')+grad('d','081e21 325053 10282c 54706e 142e30 061b1f')+grad('g','014534 008762 37ba86 087954 004132')+grad('b','93bbb9 ffffff c4efed e3f6f8 70a3a7')}
 <filter id="${id}blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="13"/></filter></defs>
 <path d="M12 486H686M20 449H676M30 414H666" stroke="#849f98" opacity=".18"/>
@@ -86,6 +95,15 @@ ${tube(44,264,600,5,dark)}
 ${repeat(11,j=>`<path d="M${70+j*52} 235v37l11 12" stroke="#78938f" stroke-width="3" fill="none"/>`)}
 ${tube(30,267,630,8,dark)}${repeat(15,j=>`<circle cx="${51+j*42}" cy="298" r="4" fill="#344d50"/>`)}
 ${[84,139,563,618].map(x=>bottle(x,241,-1,.88)).join('')}
+<g fill="${steel}" stroke="#718583" stroke-width="1.4">
+<path d="M141 340h26v84h-26zM511 340h26v84h-26z"/>
+<path d="M145 403h383v12H145z"/><path d="M164 398l107-59 5 7-108 61zM513 398l-105-59-5 7 106 61z"/>
+</g>
+${[50,646].map(x=>`<g transform="translate(${x} 287)">
+<rect x="-16" y="-15" width="32" height="34" rx="4" fill="${steel}" stroke="#627b7b"/>
+<circle r="11" fill="${dark}"/><circle r="6" fill="${steel}"/>
+<path d="M-11-10h4m14 0h4m-22 21h4m14 0h4" stroke="#314b4b" stroke-width="2"/>
+</g>`).join('')}
 <path d="M125 298v32a225 93 0 0 0 450 0v-32" fill="${dark}"/>
 <path d="M125 298v19a225 93 0 0 0 450 0v-19" fill="${steel}"/>
 <ellipse cx="350" cy="298" rx="225" ry="93" fill="#e0edeb" stroke="#94acab" stroke-width="3"/>
@@ -93,6 +111,9 @@ ${[84,139,563,618].map(x=>bottle(x,241,-1,.88)).join('')}
 ${points.filter(p=>p[1]<298).map(p=>bottle(...p)).join('')}
 ${tube(291,268,118,38,dark)}<ellipse cx="350" cy="269" rx="59" ry="22" fill="#79918e"/>
 <path d="M350 102V77Q350 50 377 55L485 80" stroke="#16795b" stroke-width="10" fill="none"/>
+<path d="M348 98V77Q350 53 377 58L485 83" stroke="#65baa6" stroke-width="2.5" fill="none"/>
+<path d="M483 80c70 18 69 113 69 186v86q0 21-24 21h-27" stroke="#203f42" stroke-width="6" fill="none"/>
+<path d="M478 75l12 4-3 10-12-4z" fill="${steel}"/>
 ${tube(309,73,82,34,dark)}${tube(336,106,28,13)}${tube(344,119,12,8,dark)}<path id="${id}jet" d="M350 127V185" stroke="#30b698" stroke-width="5" opacity="${id==='a'?1:0}"/>
 ${points.filter(p=>p[1]>=298).map(p=>bottle(...p)).join('')}
 <g transform="translate(350 455)">${tube(-60,-43,120,89,dark)}${tube(-51,-32,102,65,steel)}
@@ -340,8 +361,8 @@ async function init3D() {
   const host = $('viewport');
   const scene = new T.Scene();
   scene.background = new T.Color(0xe9efed);
-  const camera = new T.PerspectiveCamera(37, 1, .1, 100);
-  camera.position.set(7, 5.3, 8);
+  const camera = new T.OrthographicCamera(-3,3,2,-2,.1,100);
+  camera.position.set(5,4.5,10);
   camera.lookAt(0, .95, 0);
   const renderer = new T.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -362,6 +383,11 @@ async function init3D() {
     new T.MeshStandardMaterial({color,metalness,roughness});
   const steel=material(0xcbd6d8,.46), rubber=material(0x172c30);
   const motor=material(0x244f51,.33), water=material(0x72bfc5,.08,.19);
+  // Mechanical references: OpenBuilds V-slot profiles and OpenMechanical bearing assemblies.
+  const alloy=material(0x9aadb1,.42,.27);
+  const black=material(0x243033,.17,.52);
+  const brass=material(0xb48c47,.62,.24);
+  const hoseMaterial=material(0x249ba5,.15,.28);
   const pet=new T.MeshPhysicalMaterial({color:0xdaf6fa,transparent:true,opacity:.27,roughness:.14,side:T.DoubleSide,depthWrite:false});
   const add=(parent,geometry,mat,x,y,z)=>{
     const mesh=new T.Mesh(geometry,mat);
@@ -375,20 +401,47 @@ async function init3D() {
   const cylinder=(parent,r,h,mat,x,y,z)=>add(parent,new T.CylinderGeometry(r,r,h,64),mat,x,y,z);
   box(scene,200,.1,200,material(0xadbcb7,0,.78),0,-.05,0);
   let machine;
+  let viewBounds={width:6.5,height:3.7,x:0,y:0};
+  function frameMachine() {
+    camera.updateMatrixWorld(true);
+    machine.updateMatrixWorld(true);
+    const bounds=new T.Box3();
+    const point=new T.Vector3();
+    machine.traverse(mesh=>{
+      if(!mesh.isMesh) return;
+      mesh.geometry.computeBoundingBox();
+      const {min,max}=mesh.geometry.boundingBox;
+      for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+        point.set(x,y,z).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+        bounds.expandByPoint(point);
+      }
+    });
+    viewBounds={width:bounds.max.x-bounds.min.x,height:bounds.max.y-bounds.min.y,
+      x:(bounds.max.x+bounds.min.x)/2,y:(bounds.max.y+bounds.min.y)/2};
+  }
   const render=()=>{
     if(!host.clientWidth)return;
-    renderer.setSize(host.clientWidth,host.clientHeight,false);
-    camera.aspect=host.clientWidth/host.clientHeight;
+    const width=host.clientWidth,height=host.clientHeight;
+    const aspect=width/height;
+    const halfHeight=Math.max(viewBounds.height, viewBounds.width/aspect)/1.88;
+    camera.left=viewBounds.x-halfHeight*aspect;
+    camera.right=viewBounds.x+halfHeight*aspect;
+    camera.top=viewBounds.y+halfHeight;
+    camera.bottom=viewBounds.y-halfHeight;
+    renderer.setSize(width,height,false);
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);
   };
   preview={render,capture(focus) {
     camera.zoom = focus===2 ? 1.85 : focus===1 ? 1.27 : 1;
     camera.lookAt(0, focus===2 ? .68 : .95, 0);
+    frameMachine();
+    if(focus===2)viewBounds.y-=.45;
     render();
     const image = renderer.domElement.toDataURL();
     camera.zoom = 1;
     camera.lookAt(0,.95,0);
+    frameMachine();
     render();
     return image;
   },rebuild(configuration) {
@@ -404,9 +457,22 @@ async function init3D() {
     const radius=Math.max(.77,(2*bottleRadius+.08)/(2*Math.sin(Math.PI/n)));
     const outer=radius+bottleRadius+.1;
     const deck=1.22;
+    const bolt=(parent,x,y,z,axis='y')=>{
+      const head=add(parent,new T.CylinderGeometry(.025,.025,.018,6),alloy,x,y,z);
+      if(axis==='z')head.rotation.x=Math.PI/2;
+      if(axis==='x')head.rotation.z=Math.PI/2;
+      return head;
+    };
     for(const x of [-outer,outer])for(const z of [-.62,.62]){
       box(machine,.095,deck,.095,steel,x,deck/2,z);
       cylinder(machine,.11,.065,rubber,x,.035,z);
+      cylinder(machine,.034,.11,alloy,x,.108,z);
+      for(const offset of [-.025,.025]){
+        box(machine,.013,deck-.18,.008,black,x+offset,deck/2,z+.049);
+        box(machine,.008,deck-.18,.013,black,x+.049,deck/2,z+offset);
+      }
+      box(machine,.16,.16,.032,alloy,x,deck-.17,z+.06);
+      for(const offset of [-.053,.053])bolt(machine,x,deck-.17+offset,z+.084,'z');
     }
     box(machine,2*outer,.12,1.31,steel,0,.63,0);
     cylinder(machine,.33,.62,motor,0,.92,0);
@@ -429,6 +495,15 @@ async function init3D() {
       const profile=[[.78,0],[.98,.045],[1,.1],[.98,.18],[1,.21],[1,.68],[.95,.73],[.65,.83],[.36,.90],[.36,.99],[.39,1],[.32,1]]
         .map(([r,y])=>new T.Vector2(r*bottleRadius,y*height));
       add(bottle,new T.LatheGeometry(profile,48),pet,0,0,0);
+      for(const fraction of [.14,.20,.26,.67,.72]){
+        const rib=add(bottle,new T.TorusGeometry(bottleRadius*.974,.004,6,36),pet,0,height*fraction,0);
+        rib.rotation.x=Math.PI/2;
+      }
+      for(const fraction of [.94,.97]){
+        const neck=add(bottle,new T.TorusGeometry(bottleRadius*.365,.006,7,28),pet,0,height*fraction,0);
+        neck.rotation.x=Math.PI/2;
+      }
+      cylinder(table,bottleRadius+.045,.027,black,radius*Math.sin(angle),.032,radius*Math.cos(angle));
       const fillHeight=height*.7;
       const liquid=cylinder(bottle,bottleRadius*.9,fillHeight,water,0,0,0);
       liquid.visible=false;
@@ -468,13 +543,30 @@ async function init3D() {
     }
     box(machine,2*outer,.095,.085,steel,0,.39,.62);
     box(machine,2*outer,.095,.085,steel,0,.39,-.62);
+    for(const x of [-2.8,2.8])for(const z of [.035,-.635]){
+      const direction=z>0?1:-1;
+      box(machine,.255,.195,.06,alloy,x,deck-.035,z);
+      cylinder(machine,.082,.075,black,x,deck-.035,z+.042*direction).rotation.x=Math.PI/2;
+      cylinder(machine,.035,.125,steel,x,deck-.035,z+.065*direction).rotation.x=Math.PI/2;
+      for(const offset of [-.09,.09]) bolt(machine,x+offset,deck-.035,z+.041*direction,'z');
+      box(machine,.30,.028,.04,alloy,x,deck-.17,z);
+    }
     const nozzleY=deck+.17+height+.1;
+    const supplyLine=new T.CatmullRomCurve3([
+      new T.Vector3(outer,.43,radius),new T.Vector3(outer+.1,1.5,radius),
+      new T.Vector3(outer+.08,nozzleY+.28,radius),new T.Vector3(outer-.10,nozzleY+.32,radius),
+      new T.Vector3(.18,nozzleY+.32,radius),new T.Vector3(0,nozzleY+.13,radius)
+    ]);
+    add(machine,new T.TubeGeometry(supplyLine,40,.034,10,false),hoseMaterial,0,0,0);
+    cylinder(machine,.058,.09,brass,0,nozzleY+.09,radius);
+    cylinder(machine,.067,.042,alloy,0,nozzleY+.035,radius);
     box(machine,.12,nozzleY-.2,.12,steel,outer,.5*(nozzleY-.2)+.2,radius);
     box(machine,outer+.12,.10,.12,steel,outer/2,nozzleY+.08,radius);
     cylinder(machine,.043,.18,steel,0,nozzleY,radius);
     const jet=cylinder(machine,.012,.11,water,0,nozzleY-.14,radius);
     jet.visible=false;
     Object.assign(preview,{table,bottles,jet,pitch});
+    frameMachine();
     render();
   }};
   host.hidden=false;
