@@ -80,7 +80,7 @@ return `<g transform="translate(${x} ${y}) scale(${scale*[.82,1,1.22,1.28][kind]
 ${repeat(3,j=>`<path d="M-17 ${-8-j*5}q17 5 34 0" fill="none" stroke="#508f90" opacity=".5"/>`)}
 <path d="M-18-48Q0-44 18-48V-24Q0-20-18-24Z" fill="${green}"/><path d="M0-42q-11 13 0 13t0-13" fill="white"/>
 ${i<0?tube(-10,-83,20,9,green):''}</g>`}
-const points=Array.from({length:n},(_,i)=>{let a=i*2*Math.PI/n;return [350+177*Math.sin(a),298-70*Math.cos(a),i]}).sort((a,b)=>a[1]-b[1]);
+const points=Array.from({length:n},(_,i)=>{let a=(i-(id==='d'?1:0))*2*Math.PI/n;return [350+177*Math.sin(a),298-70*Math.cos(a),i]}).sort((a,b)=>a[1]-b[1]);
 return `<svg viewBox="${focus===2?'192 320 360 245':focus===1?'70 96 550 414':'20 48 662 461'}" role="img" aria-label="Rotary water filling table with infeed conveyor, nozzle and geared drive"><defs>
 ${grad('s','536766 98aeac e9f2f2 ffffff c4d4d4 788e90 405957')+grad('d','081e21 325053 10282c 54706e 142e30 061b1f')+grad('g','014534 008762 37ba86 087954 004132')+grad('b','93bbb9 ffffff c4efed e3f6f8 70a3a7')}
 <filter id="${id}blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="13"/></filter></defs>
@@ -308,10 +308,12 @@ const state = getCycleState(model, elapsed);
 const { index:j, seconds:s, angle:a } = state;
 if (preview) drawSimulation(preview, state);
 put('telemetry',operatorReadout(model,state));
-$('djet').setAttribute('opacity',s>=t&&elapsed<B*cycle?1:0);
+$('djet').setAttribute('opacity',state.flowing?1:0);
 for(let el of levels){
-let i=+el.dataset.liquid,b=i*2*Math.PI/n,h=50*(i===0?Math.max(0,Math.min(1,(s-t)/fill)):i<=Math.min(j,n-1)?1:0);
-let g=el.parentNode;g.setAttribute('transform',g.getAttribute('transform').replace(/translate\(.*?\)/,'translate('+(350+177*Math.sin(b+a-2*Math.PI/n))+' '+(298-70*Math.cos(b+a-2*Math.PI/n))+')'));
+const i=+el.dataset.liquid,b=i*2*Math.PI/n;
+const bottle=getBottleState(state,i,n),h=50*bottle.fill;
+el.parentNode.setAttribute('opacity',bottle.visibility);
+let g=el.parentNode;g.setAttribute('transform',g.getAttribute('transform').replace(/translate\(.*?\)/,'translate('+(350+177*Math.sin(b+a))+' '+(298-70*Math.cos(b+a))+')'));
 el.setAttribute('height',h);el.setAttribute('y',-1-h)}
 put('status',elapsed>=B*cycle?'Batch complete · '+B+' bottles':'Bottle '+(j+1)+' / '+B+' · '+(s<t?'Indexing':'Filling · '+Math.round((s-t)/fill*100)+'%'));
 if(elapsed>=B*cycle){put('telemetry','0 rpm · drive stopped<br>'+B+' / '+B+' bottles · Valve closed');pause();}else frame=requestAnimationFrame(step)}
@@ -330,28 +332,42 @@ function operatorReadout(model,state) {
 
 function getCycleState({cycle,t,fill,n,B}, elapsed) {
   const index = Math.min(B - 1, Math.floor(elapsed / cycle));
-  const seconds = elapsed - index * cycle;
+  const seconds = Math.min(cycle,elapsed - index * cycle);
   const progress = Math.min(1, seconds / t);
   const rotation = progress < 0.5
     ? 2 * progress ** 2
     : 1 - 2 * (1 - progress) ** 2;
   return {
-    index, seconds, speedFraction:2*Math.min(progress,1-progress),
-    accelerationSign:progress<.5?1:-1, angle: rotation * 2 * Math.PI / n,
+    index, seconds, rotation, speedFraction:2*Math.min(progress,1-progress),
+    accelerationSign:progress<.5?1:-1, angle: ((index - 1) % n + rotation) * 2 * Math.PI / n,
     fillLevel: Math.max(0, Math.min(1, (seconds - t) / fill)),
-    flowing: seconds >= t && elapsed < B * cycle
+    flowing: seconds >= t && seconds < cycle && elapsed < B * cycle
   };
 }
 
+// Slot identity is fixed to the table. A station at the rear exchanges
+// finished bottles for empties between the discharge and the next fill.
+function getBottleState(state, slot, count) {
+  const age = (state.index + slot) % count;
+  if (age === 0) return {fill:state.fillLevel, visibility:1};
+  const discharge = Math.max(2,Math.floor(count/2));
+  const passed = state.index >= age;
+  if (!passed || age > discharge) return {fill:0,visibility:1};
+  if (age < discharge) return {fill:1,visibility:1};
+  const crossing=state.rotation;
+  return {fill:crossing < .5 ? 1 : 0, visibility:Math.abs(1-2*crossing)};
+}
+
 function drawSimulation(view, state) {
-  view.table.rotation.y = state.angle - view.pitch;
+  view.table.rotation.y = state.angle;
   view.jet.visible = state.flowing;
   view.bottles.forEach((bottle, slot) => {
-    const distanceFromNozzle = (view.bottles.length - slot) % view.bottles.length;
-    const fraction = slot === 0 ? state.fillLevel : Number(distanceFromNozzle <= state.index);
+    const {fill:fraction,visibility}=getBottleState(state,slot,view.bottles.length);
+    bottle.body.visible=visibility>0.01;
+    bottle.body.scale.y=visibility;
     bottle.liquid.visible = fraction > 0;
     bottle.liquid.scale.y = Math.max(.001, fraction);
-    bottle.liquid.position.y = .04 + fraction * bottle.fillHeight / 2;
+    bottle.liquid.position.y = .025 + fraction * bottle.fillHeight / 2;
   });
   view.render();
 }
@@ -388,7 +404,7 @@ async function init3D() {
   const black=material(0x243033,.17,.52);
   const brass=material(0xb48c47,.62,.24);
   const hoseMaterial=material(0x249ba5,.15,.28);
-  const pet=new T.MeshPhysicalMaterial({color:0xdaf6fa,transparent:true,opacity:.27,roughness:.14,side:T.DoubleSide,depthWrite:false});
+  const pet=new T.MeshPhysicalMaterial({color:0xdaf6fa,transparent:true,opacity:.27,roughness:.14,side:T.FrontSide,depthWrite:false});
   const add=(parent,geometry,mat,x,y,z)=>{
     const mesh=new T.Mesh(geometry,mat);
     mesh.position.set(x,y,z);
@@ -484,6 +500,7 @@ async function init3D() {
     const table=new T.Group();
     machine.add(table);
     table.position.y=deck+.13;
+    table.rotation.y=-2*Math.PI/n;
     cylinder(table,outer,.13,steel,0,-.03,0);
     cylinder(table,.24,.13,rubber,0,.035,0);
     const pitch=2*Math.PI/n;
@@ -505,9 +522,9 @@ async function init3D() {
       }
       cylinder(table,bottleRadius+.045,.027,black,radius*Math.sin(angle),.032,radius*Math.cos(angle));
       const fillHeight=height*.7;
-      const liquid=cylinder(bottle,bottleRadius*.9,fillHeight,water,0,0,0);
+      const liquid=cylinder(bottle,bottleRadius*.875,fillHeight,water,0,0,0);
       liquid.visible=false;
-      return {liquid,fillHeight};
+      return {body:bottle,liquid,fillHeight};
     });
     const panel = new T.Group();
     machine.add(panel);
@@ -576,6 +593,6 @@ async function init3D() {
 }
 if(ar)localize(document.body);
 calculate();
-$('code').textContent = [getCycleState,operatorReadout,drawSimulation].map(fn=>fn.toString()).join('\n\n');
+$('code').textContent = [getCycleState,getBottleState,operatorReadout,drawSimulation].map(fn=>fn.toString()).join('\n\n');
 init3D().catch(error => console.warn("3D preview unavailable", error));
 </script></html>
