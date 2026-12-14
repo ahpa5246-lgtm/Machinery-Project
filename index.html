@@ -32,7 +32,7 @@ main{max-width:1800px;margin:auto;padding:2.4vw 3%}h1,h2,h3,p{margin:0}h1{font-s
 <label for="guide">Bottle guide drag · N per bottle</label><input type="number" required id="guide" min="0" max="5" step=".01" value=".12"><p id="geometry"></p></details>
 <button class="wide" type="reset">Reset example</button></form><p id="err" role="alert"></p></aside></div>
 <p>Preliminary sizing for a teaching prototype. Check measured drag, bottle stability, transfer timing, motor torque–speed curves, braking, thermal duty and guarding before fabrication.</p></main>
-<section id="intro" hidden><header><div class="brand"></div><nav><select id="slideLanguage" aria-label="Presentation language"><option value="en">English</option><option value="ar">العربية</option></select><button id="exitPresentation" onclick="finish()">Skip to simulator</button></nav></header>
+<section id="intro" hidden><header><div class="brand"></div><nav><button type="button" id="narrate">Play narration</button><audio id="slidePlayer" preload="none"></audio><select id="slideLanguage" aria-label="Presentation language"><option value="en">English</option><option value="ar">العربية</option></select><button id="exitPresentation" onclick="finish()">Skip to simulator</button></nav></header>
 <div id="slide"><div><small id="chapter"></small><h1 id="headline"></h1><p id="scriptText"></p></div><div id="art"></div></div>
 <footer><div class="dots" id="dots"></div><nav><button id="back">← Back</button><button class="go" id="next"></button></nav></footer></section>
 <script>
@@ -129,11 +129,35 @@ ${repeat(6,j=>`<circle transform="rotate(${j*60})" cy="31" r="3" fill="#122829"/
 <circle cx="71" cy="38" r="11" fill="#ffce53"/><circle cx="71" cy="38" r="7" fill="#c92c34"/>
 </g></svg>`}
 const presentationSlides={"en":[["Sizing a rotary filling line","Estimate throughput and drive torque, and apply your flat-belt friction experiment to a conveyor."],["One filling cycle","The table indexes one station, stops, and fills one bottle. Cycle time equals indexing time plus bottle volume divided by pump flow."],["Sizing the drive","Bottle mass, distance from the axis and indexing time determine acceleration torque. Bearing drag, guide drag and a design factor contribute to the drive requirement."],["From the friction lab to the conveyor","Enter belt tensions and wrap angle at the onset of slip. Compare the pulley’s traction limit with the required conveyor torque."],["How the website works","Choose a bottle and set the production target. Compare throughput, torque and traction, then run a batch and follow indexing and filling."],["What the line contains","The conveyor feeds the rotary table. A geared drive indexes the table. The pump and valve supply the nozzle. The operator panel displays the cycle state and provides a simulated emergency stop."]],"ar":[["تصميم خط تعبئة دوّار","قدّري معدل الإنتاج وعزم المحرك وطبّقي تجربة احتكاك الحزام المسطح على السير الناقل."],["دورة تعبئة واحدة","تدور الطاولة خطوة واحدة ثم تتوقف لتعبئة عبوة. زمن الدورة يساوي زمن الدوران زائد حجم العبوة مقسومًا على تدفق المضخة."],["اختيار المحرك","تعتمد قيمة عزم التسارع على كتلة العبوات وبُعدها عن المحور وزمن الدوران. نضيف مقاومة المحمل والأدلة ونأخذ معامل التصميم بالحسبان."],["من تجربة الاحتكاك إلى السير","أدخلي قوتَي الشد وزاوية الالتفاف لحظة بدء الانزلاق. قارني حدّ عزم التماسك عند البكرة بالعزم المطلوب لتحريك السير."],["كيف يعمل الموقع؟","اختاري العبوة وحددي هدف الإنتاج. قارني معدل التعبئة والعزم والتماسك، ثم شغّلي دفعة لمتابعة دوران العبوات وتعبئتها."],["مكوّنات خط التعبئة","ينقل السير العبوات إلى الطاولة الدوارة، ويديرها محرك بعلبة تروس. تغذّي المضخة والصمام فوهة التعبئة. تعرض لوحة التحكم مرحلة التشغيل وتتيح إيقاف المحاكاة في الطوارئ."]]};
+const slideAudio = null; // narration build input
+const player=$('slidePlayer'), narrate=$('narrate');
+let narrationEnabled=true;
+let playbackRequest=0;
+function audioLabel(){
+  const arabic=slideLanguage.value==='ar';
+  narrate.textContent=player.paused?(arabic?'تشغيل الصوت':'Play narration'):(arabic?'إيقاف الصوت مؤقتًا':'Pause narration');
+}
+function playNarration(){
+  const request=++playbackRequest;
+  player.play().catch(()=>{
+    if(request===playbackRequest)audioLabel();
+  });
+}
+player.onplay=player.onpause=player.onended=audioLabel;
+narrate.onclick=()=>{
+  narrationEnabled=player.paused;
+  if(narrationEnabled){
+    if(player.ended)player.currentTime=0;
+    playNarration();
+  }else player.pause();
+};
 const slideLanguage=$('slideLanguage');
 slideLanguage.value=ar?'ar':'en';
 let page=0;
-function startPresentation(){show(0)}
+function startPresentation(){narrationEnabled=true;show(0)}
 function finish(){
+  ++playbackRequest;
+  player.pause();
   $('intro').hidden=true;
   $('app').inert=false;
   document.querySelector('body>header').inert=false;
@@ -163,6 +187,15 @@ function show(index){
   $('intro').hidden=false;
   $('intro').lang=language;
   $('intro').dir=arabic?'rtl':'ltr';
+  ++playbackRequest;
+  player.pause();
+  const track=slideAudio?.[language]?.[page];
+  narrate.hidden=!track;
+  if(track){
+    player.src=track;
+    audioLabel();
+    if(narrationEnabled)playNarration();
+  }
   $('headline').textContent=slides[page][0];
   $('scriptText').textContent=slides[page][1];
   $('chapter').textContent=(page+1)+' / '+slides.length;
