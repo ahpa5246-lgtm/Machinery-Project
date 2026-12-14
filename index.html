@@ -13,7 +13,7 @@ main{max-width:1800px;margin:auto;padding:2.4vw 3%}h1,h2,h3,p{margin:0}h1{font-s
 <header><div class="brand"></div><nav><button onclick="startPresentation()"><img alt="" class="icon" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/presentation.svg">Play presentation</button><button id="locale" type="button">العربية</button><button class="go" onclick="print()"><img alt="" class="icon" style="filter:invert(1)" src="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/printer.svg">Print report</button></nav></header>
 <main id="app"><small>Mechatronics &nbsp; / &nbsp; Design studio</small><h1>Rotary filling line</h1><p id="purpose">Size a single-nozzle line, compare its ideal throughput with your target, and check whether the table drive can keep up.</p>
 <div class="grid">
-<aside><h2>Performance</h2><div id="results" aria-live="polite"></div><details><summary>Show calculations</summary><div id="math"></div></details>
+<aside><h2>Performance</h2><div id="results" aria-live="polite"></div><details><summary>Show calculations</summary><div id="math"></div></details><details id="beltLab"><summary id="beltTitle"></summary><p id="beltLead"></p><fieldset><legend id="beltReadings"></legend><div id="beltInputs"></div></fieldset><fieldset><legend id="beltDrive"></legend><div id="beltSetup"></div></fieldset><button type="button" id="beltDemo"></button><div id="beltResult" aria-live="polite"></div></details>
 <details><summary>Engineering references</summary><a href="https://www.orientalmotor.com/motor-sizing/indexTable-sizing.html" target="_blank">Index table sizing ↗</a><a href="https://www.orientalmotor.com/motor-sizing/beltConveyor-sizing.html" target="_blank">Belt drive sizing ↗</a><a href="https://www.rexnord.com/contentitems/techlibrary/documents/fte5-083_a4_productsheet" target="_blank">Beverage transport ↗</a></details></aside>
 <article><div class="scene"><div class="row"><small id="caption"></small><button id="play">▶ Run cycle</button></div><div id="drawing"></div><div id="viewport" hidden></div><div class="console">
 <div class="hmi"><small>OPERATOR DISPLAY</small><div id="telemetry" aria-live="off">Ready</div></div>
@@ -164,12 +164,55 @@ $('voice').hidden=!(window.speechSynthesis||ar&&arabicAudio.length);
 $('voice').onclick=()=>{reading=!reading;stopVoice();put('voice',reading?'Ⅱ Stop narration':'◖ Listen');speak()};
 document.onkeydown=e=>{if($('intro').hidden)return;if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1);if(e.key==='Escape')finish()};
 const num=k=>Number($(k).value), fmt=(v,d=2)=>v.toFixed(d), row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';
+const beltText = ({"en":{"title":"Flat-belt friction lab","lead":"Enter readings taken at the onset of slip, then test the conveyor pulley. The prefilled values are illustrative.","lab":"Lab readings","drive":"Conveyor setup","demo":"Load near-slip example","invalid":"Use positive readings within the limits. Tight tension must be at least as large as slack tension.","excluded":"This check applies to the smooth flat belt. The modular belt uses positive engagement, so it is outside this friction model.","mu":"Measured friction coefficient μ","needed":"Required design torque","capacity":"Traction torque limit","reserve":"Torque margin","pass":"Within traction limit","fail":"Slip predicted","boundary":"At traction limit","note":"Assumes matching contact materials and slow operation. Uses the existing 30 mm drive radius and steady conveyor load. The design factor is included in demand.","block":"Conveyor traction is insufficient. Increase wrap angle or check the assumed slack tension before running."},"ar":{"title":"مختبر احتكاك الحزام المسطح","lead":"أدخلي قراءات لحظة بدء الانزلاق ثم اختبري بكرة السير. القيم المعبأة مسبقًا للتوضيح.","lab":"قراءات المختبر","drive":"إعدادات السير","demo":"تحميل مثال قريب من الانزلاق","invalid":"أدخلي قيمًا موجبة ضمن الحدود. يجب ألا يقل الشد في الجانب المشدود عن الشد في الجانب المرتخي.","excluded":"ينطبق الاختبار على الحزام المسطح الأملس. السير المعياري يتعشق مع مسننات القيادة ويخرج عن حدود نموذج الاحتكاك هذا.","mu":"معامل الاحتكاك المقاس μ","needed":"عزم التصميم المطلوب","capacity":"حد العزم قبل الانزلاق","reserve":"هامش العزم","pass":"ضمن حد التماسك","fail":"انزلاق متوقع","boundary":"عند حد التماسك","note":"يفترض تماثل مواد التلامس وسرعة منخفضة. نصف قطر البكرة 30 مم والحمل مستقر. يتضمن العزم المطلوب معامل التصميم.","block":"تماسك السير غير كافٍ. زيدي زاوية الالتفاف أو راجعي الشد المفترض قبل التشغيل."}})[ar?'ar':'en'];
+const beltFields = [["labTight","Tight tension · N","شد الجانب المشدود · N",12,0.01,1000,0.01],["labSlack","Slack tension · N","شد الجانب المرتخي · N",8,0.01,1000,0.01],["labAngle","Lab wrap angle · °","زاوية الالتفاف في المختبر · °",120,1,360,1],["driveWrap","Drive wrap angle · °","زاوية الالتفاف على بكرة السير · °",120,1,360,1],["driveSlack","Drive slack tension · N","شد الجانب المرتخي في السير · N",15,0.01,1000,0.01]];
+$('beltTitle').textContent=beltText.title;
+$('beltLead').textContent=beltText.lead;
+$('beltReadings').textContent=beltText.lab;
+$('beltDrive').textContent=beltText.drive;
+$('beltDemo').textContent=beltText.demo;
+for (const [i,[id,en,arabic,value,min,max,step]] of beltFields.entries()) {
+  const parent=$(i<3?'beltInputs':'beltSetup');
+  const label=document.createElement('label');
+  label.htmlFor=id;
+  label.textContent=ar?arabic:en;
+  const input=document.createElement('input');
+  Object.assign(input,{id,type:'number',min,max,step,required:true,defaultValue:value});
+  parent.append(label,input);
+}
+$('beltLab').addEventListener('input',()=>calculate());
+$('beltDemo').onclick=()=>{
+  $('kind').selectedIndex=1;
+  for (const [id,,,value] of beltFields) $(id).value=value;
+  $('driveWrap').value=90;
+  calculate();
+};
+function assessBelt(kind,demand) {
+  if(kind>=2){
+    $('beltResult').textContent=beltText.excluded;
+    return true;
+  }
+  const tight=num('labTight'),slack=num('labSlack');
+  if(beltFields.some(([id])=>!$(id).checkValidity())||tight<slack){
+    $('beltResult').textContent=beltText.invalid;
+    return false;
+  }
+  const mu=Math.log(tight/slack)/(num('labAngle')*Math.PI/180);
+  const capacity=.03*num('driveSlack')*Math.expm1(mu*num('driveWrap')*Math.PI/180);
+  const margin=capacity-demand;
+  const borderline=Math.abs(margin)<1e-9;
+  const usable=margin>1e-9;
+  $('beltResult').innerHTML=`<p class="badge ${usable?'':'bad'}">${borderline?beltText.boundary:usable?beltText.pass:beltText.fail}</p>
+<div class="data">${row(beltText.mu,fmt(mu,3))}${row(beltText.needed,fmt(demand,3)+' N·m')}${row(beltText.capacity,fmt(capacity,3)+' N·m')}${row(beltText.reserve,fmt(margin,3)+' N·m')}</div>
+<p><bdi>μ = ln(T₁/T₂)/θ &nbsp; · &nbsp; τ = rT₂(e<sup>μθ</sup>−1)</bdi></p><p>${beltText.note}</p>`;
+  return usable;
+}
 let frame,model,latched=false;
 let preview;
 function pause(){if(preview){preview.jet.visible=false;preview.render()}cancelAnimationFrame(frame);frame=0;put('play','▶ Run cycle')}
 function calculate(){
 pause();let valid=$('form').checkValidity();$('play').disabled=!valid;
-if(!valid){model=null;$('viewport').style.visibility='hidden';put('err','Complete all fields within the allowed ranges.');for(let k of ['results','math','cost','parts','status','caption','drawing','geometry'])put(k,'');return}
+if(!valid){$('beltResult').replaceChildren();model=null;$('viewport').style.visibility='hidden';put('err','Complete all fields within the allowed ranges.');for(let k of ['results','math','cost','parts','status','caption','drawing','geometry'])put(k,'');return}
 put('err','');$('viewport').style.visibility='';
 const k=$('kind').selectedIndex,[V,D,m0]=[[330,60,.015],[500,66,.02],[1500,90,.036],[2000,108,.05]][k],
 B=num('batch'),n=num('slots')||12,
@@ -183,7 +226,8 @@ width=[90,110,140,180].find(w=>w>=D+30),belt=k<2?'Smooth PU':'Flat-top modular',
 v=pitch/1000/cycle,load=Math.floor(1000/pitch)*m,
 force=.06*(load+2)*9.81,bt=sf*force*.03,brpm=v*60/(.06*Math.PI),
 seconds=B*cycle;
-model={n,t,fill,cycle,B,ok,k,J,alpha,r,V,rpm,bt,drag:num('drag')+n*num('guide')*r};$('play').disabled=!ok||latched;
+const tractionOK=assessBelt(k,bt);
+model={n,t,fill,cycle,B,ok,k,J,alpha,r,V,rpm,bt,drag:num('drag')+n*num('guide')*r};$('play').disabled=!ok||!tractionOK||latched;
 if(!latched)put('telemetry','0 rpm · 0.00 N·m<br>0 / '+B+' bottles · Valve closed');
 const ideal=60/cycle,target=num('target');
 put('results',`<div class="hero"><small>Required output torque</small><div class="big">${fmt(T)} <span style="font-size:18px;letter-spacing:0">N·m</span></div>Peak speed · ${fmt(rpm,1)} rpm</div>
@@ -212,7 +256,7 @@ let items=[
 ['Electrical cabinet','24 V supply, isolation, protection, safety relay, emergency stop and wiring',185]];
 put('cost',(motor?'$':'Partial $')+items.reduce((s,a)=>s+(a[2]||0),0).toLocaleString('en-US'));
 put('parts',items.map(([name,s,c])=>row('<strong>'+name+'</strong><p>'+s+'</p>',c?'$'+c:'TBD')).join(''));
-put('caption',n+' stations · '+V+' mL');put('drawing',machine('d',n,k));put('status',ok?'Ready · one bottle per index':'Simulation paused · revise the table drive');
+put('caption',n+' stations · '+V+' mL');put('drawing',machine('d',n,k));put('status',latched?'Emergency stop latched':!tractionOK?beltText.block:ok?'Ready · one bottle per index':'Simulation paused · revise the table drive');
 $('drawing').querySelectorAll('[data-liquid]').forEach(el=>el.setAttribute('height',0));
 if(preview) preview.rebuild(model);
 }
