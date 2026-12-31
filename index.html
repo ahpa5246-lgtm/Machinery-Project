@@ -267,7 +267,7 @@ function assessBelt(kind,demand) {
 let frame,model,latched=false;
 let preview;
 function pause(){
-  $('djet')?.setAttribute('opacity',0);if(preview){preview.jet.visible=false;preview.render()}cancelAnimationFrame(frame);frame=0;put('play','▶ Run cycle')}
+  $('djet')?.setAttribute('opacity',0);if(preview?.jet){preview.jet.visible=false;preview.render()}cancelAnimationFrame(frame);frame=0;put('play','▶ Run cycle')}
 function calculate(){
 pause();let valid=$('form').checkValidity();$('play').disabled=!valid;
 if(!valid){$('beltResult').replaceChildren();model=null;$('viewport').style.visibility='hidden';put('err','Complete all fields within the allowed ranges.');for(let k of ['results','math','cost','parts','status','caption','drawing','geometry'])put(k,'');return}
@@ -321,8 +321,6 @@ if(preview) preview.rebuild(model);
 $('estop').onclick=()=>{
   latched=true;
   pause();
-  if(preview){preview.jet.visible=false;preview.render()}
-  $('djet')?.setAttribute('opacity',0);
   $('play').disabled=true;
   $('ack').disabled=false;
   $('estop').setAttribute('aria-pressed','true');

@@ -52,3 +52,6 @@ assert.ok(paperCup.tableDiameterMm > 0);
 assert.ok(ceramicCup.motorTorqueDesignNm > paperCup.motorTorqueDesignNm);
 assert.ok(paperCup.warnings.some(w => w.includes('مخروطية')));
 console.log('Mechanical sizing tests passed');
+
+// Exercise the current browser entry point as well as the legacy process model.
+await import('./ui-startup.test.mjs');
